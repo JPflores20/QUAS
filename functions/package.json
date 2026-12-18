@@ -1,0 +1,29 @@
+{
+  "name": "quas-lab-functions",
+  "version": "1.0.0",
+  "description": "Cloud Functions v2 para verificación de correo y recuperación de contraseña mediante PIN numérico de 6 dígitos en QUAS Lab.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "author": "Ing. José Eduardo Ureño Flores",
+  "creator": "Ing. José Eduardo Ureño Flores",
+  "license": "ISC",
+  "scripts": {
+    "lint": "node scripts/lint_and_verify.js",
+    "test": "node --test tests/pin_service.test.js tests/email_service.test.js tests/auth_pin_handlers.test.js",
+    "test:rules": "npx firebase-tools emulators:exec --only firestore \"node --test tests/firestore_rules.test.js\"",
+    "serve": "npx firebase-tools emulators:start --only functions,firestore,auth",
+    "deploy": "npx firebase-tools deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.4.0",
+    "firebase-functions": "^7.4.0",
+    "nodemailer": "^10.6.6"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.19.0"
+  }
+}

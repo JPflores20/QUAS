@@ -1,0 +1,93 @@
+/**
+ * ==============================================================================
+ * PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+ * CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+ * SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+ * Queda prohibida la remoción o alteración de esta firma sin la clave autorizada.
+ * ==============================================================================
+ * 
+ * variables.css
+ * Tokens de diseño del Proyecto QUAS Lab
+ * Creado y desarrollado por: Ing. José Eduardo Ureño Flores
+ */
+
+:root {
+  /* ── Colores primarios (MAZ-HUB Midnight Navy & Electric Blue) ── */
+  --color-primary: #0D162C;
+  --color-primary-light: #2563EB;
+  --color-primary-dark: #091022;
+  --color-primary-hover: #1D4ED8;
+
+  /* ── Colores de acento ── */
+  --color-accent: #FACC15;
+  --color-accent-light: #FDE047;
+  --color-accent-dark: #EAB308;
+  --color-accent-hover: #EAB308;
+
+  /* ── Colores neutros ── */
+  --color-white: #FFFFFF;
+  --color-background: #EEF2F7;
+  --color-surface: #FFFFFF;
+  --color-dark: #091022;
+  --color-dark-secondary: rgba(13, 22, 44, 0.85);
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-text-light: #94A3B8;
+  --color-border: #DCE4F0;
+
+  /* ── Colores semánticos ── */
+  --color-success: #16A34A;
+  --color-success-light: #22C55E;
+  --color-warning: #FACC15;
+  --color-warning-light: #FDE047;
+  --color-danger: #DC2626;
+  --color-danger-light: #EF4444;
+  --color-info: #3B82F6;
+
+  /* ── Tipografía ── */
+  --font-family-body: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-family-heading: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ── Espaciado ── */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* ── Bordes ── */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+  --border-radius-full: 9999px;
+
+  /* ── Sombras ── */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.15);
+
+  /* ── Transiciones ── */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* ── Layout ── */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 70px;
+  --navbar-height: 60px;
+  --content-max-width: 1400px;
+}

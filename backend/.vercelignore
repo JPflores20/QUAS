@@ -1,0 +1,13 @@
+node_modules
+.vercel
+tests
+.env
+.env.*
+!.env.example
+service_account_key*.json
+*firebase-adminsdk*.json
+*.key.json
+Dockerfile
+.dockerignore
+*.log
+.DS_Store

@@ -1,0 +1,28 @@
+{
+  "name": "quas-lab-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scripts raíz de conveniencia para QUAS Lab (Frontend, Backend y Cloud Functions v2).",
+  "author": "Ing. José Eduardo Ureño Flores",
+  "creator": "Ing. José Eduardo Ureño Flores",
+  "license": "ISC",
+  "scripts": {
+    "postinstall": "npm run install:all",
+    "install:all": "npm install --prefix frontend && npm install --prefix backend && npm install --prefix functions",
+    "dev": "node scripts/dev_runner.mjs",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix functions",
+    "test": "npm test --prefix frontend && npm test --prefix backend && npm test --prefix functions",
+    "test:frontend": "npm test --prefix frontend",
+    "test:backend": "npm test --prefix backend",
+    "test:functions": "npm test --prefix functions",
+    "test:rules": "npm run test:rules --prefix functions",
+    "serve:emulators": "npm run serve --prefix functions",
+    "deploy:backend": "node scripts/deploy_backend_vercel.mjs",
+    "deploy:hosting": "npm run build --prefix frontend && firebase deploy --only firestore:rules,hosting --project proyecto-quas",
+    "deploy:direct": "node scripts/deploy_backend_vercel.mjs && npm run build --prefix frontend && firebase deploy --only firestore:rules,hosting --project proyecto-quas",
+    "deploy:firebase": "npm run build --prefix frontend && firebase deploy --only functions,firestore:rules,hosting --project proyecto-quas"
+  }
+}

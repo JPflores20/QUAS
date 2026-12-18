@@ -1,0 +1,36 @@
+# ==============================================================================
+# PROYECTO QUAS — .GITIGNORE RAÍZ DEL PROYECTO
+# ==============================================================================
+
+# Variables de entorno y secretos en cualquier nivel
+.env
+.env*.local
+!.env.example
+*firebase-adminsdk*.json
+service_account_key*.json
+*.key.json
+
+# Dependencias
+node_modules/
+
+# Archivos de compilación y caché Firebase Hosting / Vercel
+dist/
+dist-ssr/
+.firebase/
+.vercel/
+
+# Archivos temporales de Microsoft Excel / Office
+~$*.xlsx
+~$*.xls
+*.tmp
+
+# Logs
+logs/
+*.log
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

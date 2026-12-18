@@ -1,0 +1,54 @@
+# ==============================================================================
+# PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+# CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+# SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+# En esta parte configuré el Blueprint gratuito en Render (Node.js 22 nativo).
+# ==============================================================================
+
+services:
+  - type: web
+    name: quas-lab-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: REQUIRE_AUTH
+        value: "true"
+      - key: API_PREFIX
+        value: /api/v1
+      - key: CORS_ORIGIN
+        value: https://proyecto-quas.web.app
+      - key: FRONTEND_URL
+        value: https://proyecto-quas.web.app
+      - key: ALLOWED_ORIGINS
+        value: https://proyecto-quas.web.app,https://proyecto-quas.firebaseapp.com
+      - key: ALLOWED_EMAIL_DOMAINS
+        value: "@ab-inbev.com,@gmodelo.com.mx"
+      - key: QUAS_SYNC_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: AUTH_PIN_SECRET
+        sync: false

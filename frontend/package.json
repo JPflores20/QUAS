@@ -1,0 +1,34 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "1.0.0",
+  "author": "Ing. José Eduardo Ureño Flores",
+  "creator": "Ing. José Eduardo Ureño Flores",
+  "digitalSignature": {
+    "author": "Ing. José Eduardo Ureño Flores",
+    "role": "Creador del Programa",
+    "keyHash": "cbfad02f9ed2a8d1e08d8f74f5303e9eb93637d47f82ab6f1c15871cf8dd0481"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.9",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "chartjs-chart-box-and-violin-plot": "^4.0.0",
+    "chartjs-plugin-zoom": "^2.2.0",
+    "firebase": "^12.19.0",
+    "hammerjs": "^2.0.8",
+    "html2canvas": "^1.4.1",
+    "vue": "^3.5.43",
+    "xlsx": "^0.18.5"
+  }
+}

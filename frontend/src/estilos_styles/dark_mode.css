@@ -1,0 +1,1795 @@
+/**
+ * ==============================================================================
+ * PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+ * CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+ * SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+ * Queda prohibida la remoción o alteración de esta firma sin la clave autorizada.
+ * ==============================================================================
+ * 
+ * dark_mode.css
+ * Sistema de Modo Oscuro Metrológico Integral para QUAS Lab — Precision Brewing
+ * Creado y desarrollado por: Ing. José Eduardo Ureño Flores
+ */
+
+/* ── 0. Color Scheme Nativo del Sistema Operativo y Variables Raíz ── */
+:root {
+  color-scheme: light;
+}
+
+body.dark_mode_active {
+  color-scheme: dark !important;
+  --color-background: #0B0F19 !important;
+  --color-surface: rgba(21, 27, 43, 0.72) !important;
+  --color-text-primary: #F8FAFC !important;
+  --color-text-secondary: #94A3B8 !important;
+  --color-text-light: #64748B !important;
+  --color-border: rgba(255, 255, 255, 0.08) !important;
+  background:
+    radial-gradient(circle at 15% 50%, rgba(250, 204, 21, 0.03), transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.04), transparent 40%),
+    #0B0F19 !important;
+  background-attachment: fixed !important;
+  color: #F8FAFC !important;
+}
+
+/* Forzar color-scheme dark en todos los controles nativos para evitar menús blancos en macOS */
+body.dark_mode_active input,
+body.dark_mode_active select,
+body.dark_mode_active textarea,
+body.dark_mode_active button {
+  color-scheme: dark !important;
+}
+
+body.dark_mode_active select option {
+  background-color: #0F172A !important;
+  color: #F8FAFC !important;
+}
+
+/* ── 1. Contenedores de Layout Global ── */
+body.dark_mode_active .app_layout,
+body.dark_mode_active .precision_dashboard_layout,
+body.dark_mode_active .main_container,
+body.dark_mode_active .content_area,
+body.dark_mode_active .dashboard_content_flow {
+  background: transparent !important;
+  color: #F8FAFC !important;
+}
+
+/* ── 2. Panel Superior Institucional (Precision Brewing Dark Glass) ── */
+body.dark_mode_active .precision_navy_panel {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.dark_mode_active .precision_app_title {
+  color: #FFFFFF !important;
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.3) !important;
+}
+
+body.dark_mode_active .precision_sub_indicator {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .precision_btn_action {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #F1F5F9 !important;
+}
+
+body.dark_mode_active .precision_btn_action:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.3) !important;
+}
+
+body.dark_mode_active .btn_capture_highlight {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  border-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4) !important;
+}
+
+body.dark_mode_active .btn_capture_highlight:hover {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.6) !important;
+}
+
+/* Pestañas de Proceso (Pills Superiores) */
+body.dark_mode_active .area_pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .area_pill:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+body.dark_mode_active .area_pill.active {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #60A5FA !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.55) !important;
+}
+
+/* ── 3. Panel Multinivel de Filtros (Precision Brewing Dark Glass) ── */
+body.dark_mode_active .precision_filter_drawer {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.dark_mode_active .btn_logout_pill {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.32) !important;
+  color: #FCA5A5 !important;
+}
+
+body.dark_mode_active .filter_label {
+  color: #93C5FD !important;
+}
+
+body.dark_mode_active .precision_select,
+body.dark_mode_active .precision_date_input,
+body.dark_mode_active .precision_multiselect_btn {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+body.dark_mode_active .precision_select:hover,
+body.dark_mode_active .precision_date_input:hover,
+body.dark_mode_active .precision_multiselect_btn:hover {
+  border-color: #60A5FA !important;
+}
+
+body.dark_mode_active .precision_select:focus,
+body.dark_mode_active .precision_date_input:focus,
+body.dark_mode_active .precision_multiselect_btn:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+}
+
+body.dark_mode_active .precision_checkbox_menu {
+  background: #0F172A !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6) !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .checkbox_menu_header {
+  background: #1E293B !important;
+  border-bottom: 1px solid #334155 !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .checkbox_item {
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .checkbox_item:hover {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 4. Banner de Guía Ultra-Interactiva SPC ── */
+body.dark_mode_active .precision_interactive_guide_banner {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.16) 0%, rgba(15, 23, 42, 0.7) 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.28) !important;
+  color: #CBD5E1 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark_mode_active .guide_banner_badge {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.5) !important;
+}
+
+body.dark_mode_active .guide_banner_text strong {
+  color: #60A5FA !important;
+}
+
+/* ── 5. CINTA DE TARJETAS KPI (COLORES SEMÁFORO PROTEGIDOS) ── */
+body.dark_mode_active .kpi_bar .kpi_item {
+  background: rgba(21, 27, 43, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.dark_mode_active .kpi_bar .kpi_item:hover {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.dark_mode_active .kpi_label {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .kpi_subdetail {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .kpi_delta {
+  color: #60A5FA !important;
+}
+
+/* Valores base */
+body.dark_mode_active .kpi_value {
+  color: #F8FAFC;
+}
+
+/* COLORES SEMÁFORO INDIVIDUALES DE ALTA LUMINISCENCIA (NUNCA SE BLANQUEAN) */
+body.dark_mode_active .kpi_value.kpi_blue,
+body.dark_mode_active .kpi_blue {
+  color: #38BDF8 !important;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.45) !important;
+}
+
+body.dark_mode_active .kpi_value.kpi_green,
+body.dark_mode_active .kpi_green {
+  color: #34D399 !important;
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.45) !important;
+}
+
+body.dark_mode_active .kpi_value.kpi_amber,
+body.dark_mode_active .kpi_amber {
+  color: #FBBF24 !important;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.45) !important;
+}
+
+body.dark_mode_active .kpi_value.kpi_red,
+body.dark_mode_active .kpi_red {
+  color: #F87171 !important;
+  text-shadow: 0 0 14px rgba(248, 113, 113, 0.45) !important;
+}
+
+/* Indicadores de Salud SPC */
+body.dark_mode_active .health_text_blue {
+  color: #38BDF8 !important;
+}
+body.dark_mode_active .health_text_green {
+  color: #34D399 !important;
+}
+body.dark_mode_active .health_text_amber {
+  color: #FBBF24 !important;
+}
+body.dark_mode_active .health_text_red {
+  color: #F87171 !important;
+}
+
+body.dark_mode_active .health_dot_blue {
+  background: #38BDF8 !important;
+  box-shadow: 0 0 8px #38BDF8 !important;
+}
+body.dark_mode_active .health_dot_green {
+  background: #34D399 !important;
+  box-shadow: 0 0 8px #34D399 !important;
+}
+body.dark_mode_active .health_dot_amber {
+  background: #FBBF24 !important;
+  box-shadow: 0 0 8px #FBBF24 !important;
+}
+body.dark_mode_active .health_dot_red {
+  background: #F87171 !important;
+  box-shadow: 0 0 8px #F87171 !important;
+}
+
+/* ── 6. Tarjetas SPC y Cuadrículas Analíticas ── */
+body.dark_mode_active .precision_card,
+body.dark_mode_active .precision_tables_dual_card {
+  background: rgba(21, 27, 43, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.dark_mode_active .precision_card:hover,
+body.dark_mode_active .precision_tables_dual_card:hover {
+  border-color: rgba(59, 130, 246, 0.3) !important;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.dark_mode_active .precision_card_header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+body.dark_mode_active .precision_card_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .precision_card_subtitle {
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .badge_vs_card {
+  background: rgba(6, 182, 212, 0.22) !important;
+  color: #38BDF8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25) !important;
+}
+
+body.dark_mode_active .badge_matrix_pill {
+  background: rgba(168, 85, 247, 0.22) !important;
+  color: #C084FC !important;
+  border-color: rgba(192, 132, 252, 0.45) !important;
+}
+
+body.dark_mode_active .badge_brand_pill {
+  background: rgba(249, 115, 22, 0.22) !important;
+  color: #FB923C !important;
+  border-color: rgba(251, 146, 60, 0.45) !important;
+}
+
+body.dark_mode_active .badge_shift_pill {
+  background: rgba(52, 211, 153, 0.22) !important;
+  color: #34D399 !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+}
+
+body.dark_mode_active .card_limit_label,
+body.dark_mode_active .margins_label,
+body.dark_mode_active .margins_unit {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .precision_mini_input {
+  background: #14203D !important;
+  color: #F8FAFC !important;
+  border: 1px solid #2A3C60 !important;
+}
+
+body.dark_mode_active .precision_mini_input:focus {
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+}
+
+body.dark_mode_active .btn_precision_pill {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body.dark_mode_active .btn_precision_pill:hover {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #3B82F6 !important;
+}
+
+body.dark_mode_active .btn_precision_icon,
+body.dark_mode_active .btn_precision_expand,
+body.dark_mode_active .btn_precision_zoom_reset {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .btn_precision_icon:hover,
+body.dark_mode_active .btn_precision_expand:hover,
+body.dark_mode_active .btn_precision_zoom_reset:hover {
+  background: #1E293B !important;
+  color: #38BDF8 !important;
+  border-color: #38BDF8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.35) !important;
+}
+
+/* ── 7. Tablas Estadísticas Internas (Descriptiva, Capacidad y Matriz) ── */
+body.dark_mode_active .subpanel_header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .subpanel_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .subpanel_badge {
+  background: rgba(37, 99, 235, 0.2) !important;
+  color: #60A5FA !important;
+  border: 1px solid rgba(96, 165, 250, 0.3) !important;
+}
+
+body.dark_mode_active .panel_mini_table {
+  color: #E2E8F0 !important;
+}
+
+body.dark_mode_active .panel_mini_table th {
+  color: #94A3B8 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #0F172A !important;
+}
+
+body.dark_mode_active .panel_mini_table td {
+  color: #CBD5E1 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Colores de texto protegidos dentro de tablas estadísticas */
+body.dark_mode_active .text_blue {
+  color: #38BDF8 !important;
+}
+body.dark_mode_active .text_green {
+  color: #34D399 !important;
+}
+body.dark_mode_active .text_amber {
+  color: #FBBF24 !important;
+}
+body.dark_mode_active .text_red {
+  color: #F87171 !important;
+}
+body.dark_mode_active .text_muted {
+  color: #94A3B8 !important;
+}
+body.dark_mode_active .sub_idx {
+  color: #64748B !important;
+}
+
+/* Puntos de evaluación SPC */
+body.dark_mode_active .eval_blue {
+  background: #38BDF8 !important;
+  box-shadow: 0 0 6px #38BDF8 !important;
+}
+body.dark_mode_active .eval_green {
+  background: #34D399 !important;
+  box-shadow: 0 0 6px #34D399 !important;
+}
+body.dark_mode_active .eval_amber {
+  background: #FBBF24 !important;
+  box-shadow: 0 0 6px #FBBF24 !important;
+}
+body.dark_mode_active .eval_red {
+  background: #F87171 !important;
+  box-shadow: 0 0 6px #F87171 !important;
+}
+
+/* Leyenda de Capacidad */
+body.dark_mode_active .capacity_legend_box {
+  background: rgba(11, 15, 25, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94A3B8 !important;
+}
+
+/* Matriz de Correlaciones */
+body.dark_mode_active .matrix_table th,
+body.dark_mode_active .matrix_row_label {
+  background: rgba(21, 27, 43, 0.85) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .matrix_cell {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .matrix_legend_bar {
+  color: #94A3B8 !important;
+}
+
+/* ── 8. MODAL DE PANTALLA COMPLETA (GLASS PRECISION BREWING) ── */
+body.dark_mode_active .precision_modal_card {
+  background: rgba(15, 23, 42, 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.dark_mode_active .precision_modal_header {
+  background: rgba(21, 27, 43, 0.85) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .precision_modal_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .precision_modal_close_btn {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .precision_modal_close_btn:hover {
+  color: #FFFFFF !important;
+  background: #334155 !important;
+}
+
+body.dark_mode_active .precision_modal_content {
+  background: rgba(11, 15, 25, 0.92) !important;
+}
+
+/* ── 9. TABLAS DE PROCESO (GLASS + TABULAR NUMS) ── */
+body.dark_mode_active .data_table_container {
+  background: rgba(21, 27, 43, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark_mode_active .data_table_container::-webkit-scrollbar-track {
+  background: rgba(11, 15, 25, 0.65);
+}
+
+body.dark_mode_active .data_table_container::-webkit-scrollbar-thumb {
+  background: rgba(250, 204, 21, 0.38);
+}
+
+body.dark_mode_active .data_table_container::-webkit-scrollbar-thumb:hover {
+  background: #FACC15;
+}
+
+body.dark_mode_active .data_table_header {
+  background: rgba(11, 15, 25, 0.6) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .data_table_title {
+  color: #F8FAFC !important;
+}
+
+/* Barras de herramientas de filtrado */
+body.dark_mode_active .data_table_toolbar,
+body.dark_mode_active .filter_toolbar_advanced,
+body.dark_mode_active .filter_quick_bar,
+body.dark_mode_active .filter_toolbar_card,
+body.dark_mode_active .precision_filter_card {
+  background: rgba(11, 15, 25, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark_mode_active .filter_inline_search,
+body.dark_mode_active .date_pickers_inline {
+  background: #111C35 !important;
+  border: 1px solid #2A3C60 !important;
+}
+
+body.dark_mode_active .inline_search_input,
+body.dark_mode_active .filter_input_date_sm {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .inline_search_input::placeholder {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .quick_date_btn {
+  background: #111C35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .quick_date_btn:hover,
+body.dark_mode_active .quick_date_btn.active {
+  background: #1E293B !important;
+  border-color: #60A5FA !important;
+  color: #FFFFFF !important;
+}
+
+/* Grupo de píldoras de Turno (T1, T2, T3) en modo oscuro */
+body.dark_mode_active .turno_pills_group {
+  background: #111C35 !important;
+  border: 1px solid #2A3C60 !important;
+}
+
+body.dark_mode_active .turno_pill {
+  color: #94A3B8 !important;
+  background: transparent !important;
+}
+
+body.dark_mode_active .turno_pill:hover {
+  color: #FFFFFF !important;
+  background: #1E293B !important;
+}
+
+body.dark_mode_active .turno_pill.active {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45) !important;
+}
+
+body.dark_mode_active .filter_select_control,
+body.dark_mode_active .filter_input_num {
+  background-color: #111C35 !important;
+  border: 1px solid #2A3C60 !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .filter_select_control:hover,
+body.dark_mode_active .filter_select_control:focus,
+body.dark_mode_active .filter_input_num:hover,
+body.dark_mode_active .filter_input_num:focus {
+  background-color: #162444 !important;
+  border-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .extra_params_panel {
+  background: #0B132B !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .btn_extra_toggle {
+  background: #111C35 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .btn_extra_toggle:hover,
+body.dark_mode_active .btn_extra_toggle.active {
+  background: #1E293B !important;
+  border-color: #60A5FA !important;
+  color: #38BDF8 !important;
+}
+
+/* Tabla de Datos Principal */
+body.dark_mode_active .data_table {
+  background: transparent !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.dark_mode_active .data_table thead th {
+  background: #1E3A8A !important;
+  color: #FFFFFF !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 2px solid rgba(250, 204, 21, 0.55) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark_mode_active .data_table tbody tr {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+body.dark_mode_active .data_table tbody tr:nth-child(even) {
+  background: rgba(11, 15, 25, 0.35) !important;
+}
+
+body.dark_mode_active .data_table tbody tr:hover,
+body.dark_mode_active .data_table tbody tr:nth-child(even):hover {
+  background: rgba(30, 58, 138, 0.28) !important;
+}
+
+body.dark_mode_active .data_table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: #CBD5E1;
+}
+
+/* CELDAS DE CALIDAD CON CODIFICACIÓN DE COLORES PROTEGIDA */
+body.dark_mode_active .cell_in_range {
+  color: #34D399 !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+  font-weight: 600 !important;
+}
+
+body.dark_mode_active .cell_out_range,
+body.dark_mode_active .cell_out_of_range {
+  color: #F87171 !important;
+  background: rgba(239, 68, 68, 0.22) !important;
+  font-weight: 700 !important;
+}
+
+body.dark_mode_active .cell_warning,
+body.dark_mode_active .cell_near_limit {
+  color: #FBBF24 !important;
+  background: rgba(245, 158, 11, 0.2) !important;
+  font-weight: 600 !important;
+}
+
+body.dark_mode_active .tank_badge {
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: #7DD3FC !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+}
+
+/* Paginación de tablas */
+body.dark_mode_active .pagination_container {
+  background: #0B132B !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .page_button {
+  background: #111C35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .page_button:hover:not(:disabled) {
+  background: #1E293B !important;
+  border-color: #60A5FA !important;
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .page_button.active {
+  background: #2563EB !important;
+  border-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4) !important;
+}
+
+body.dark_mode_active .page_button:disabled {
+  background: #091024 !important;
+  color: #475569 !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.dark_mode_active .table_size_select {
+  background: #111C35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #F8FAFC !important;
+}
+
+/* ── 10. CATEGORY SIDEBAR (PESTAÑAS DE EXCEL EN MODO OSCURO) ── */
+body.dark_mode_active #category_sidebar_container,
+body.dark_mode_active .category_sidebar {
+  background: #0B132B !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .category_sidebar_header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #0B132B !important;
+}
+
+body.dark_mode_active .category_sidebar_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .category_sidebar_toggle {
+  background: #111C35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .category_sidebar_toggle:hover {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .category_total_badge {
+  background: #162444 !important;
+  color: #60A5FA !important;
+  border: 1px solid rgba(96, 165, 250, 0.25) !important;
+}
+
+body.dark_mode_active .category_search_wrap {
+  background: transparent !important;
+}
+
+body.dark_mode_active .category_search_input {
+  background: #070D1E !important;
+  border: 1px solid #2A3C60 !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .category_search_input::placeholder {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .category_search_input:focus {
+  border-color: #3B82F6 !important;
+  background: #0F172A !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+}
+
+body.dark_mode_active .category_nav {
+  background: transparent !important;
+}
+
+body.dark_mode_active .category_list {
+  background: transparent !important;
+}
+
+body.dark_mode_active .category_btn {
+  color: #CBD5E1 !important;
+  background: transparent !important;
+}
+
+body.dark_mode_active .category_name {
+  color: #E2E8F0 !important;
+}
+
+body.dark_mode_active .category_bullet {
+  background: #475569 !important;
+}
+
+body.dark_mode_active .category_btn:hover {
+  background: #162444 !important;
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .category_btn:hover .category_name {
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .category_item.active .category_btn {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4) !important;
+}
+
+body.dark_mode_active .category_item.active .category_name {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+body.dark_mode_active .category_item.active .category_bullet {
+  background: #38BDF8 !important;
+  box-shadow: 0 0 6px #38BDF8 !important;
+}
+
+body.dark_mode_active .category_count_badge,
+body.dark_mode_active .category_badge {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body.dark_mode_active .category_item.active .category_count_badge,
+body.dark_mode_active .category_item.active .category_badge {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 11. SIDEBAR Y NAVBAR GENERAL ── */
+body.dark_mode_active #sidebar_container,
+body.dark_mode_active .sidebar {
+  background: linear-gradient(180deg, #070D1B 0%, #0B1224 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .sidebar_link {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .sidebar_link:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .sidebar_menu_item.active .sidebar_link {
+  background: linear-gradient(90deg, #0284C7 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border-left: none !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+}
+
+body.dark_mode_active .sidebar_section_title {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .sidebar_footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .sidebar_footer_text,
+body.dark_mode_active .sidebar_footer_version {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .navbar {
+  background: linear-gradient(90deg, #070D1B 0%, #0D162C 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .navbar_filter_bar {
+  background: #0B0F19 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ── 12. COMPONENTES GLOBALES (CARDS, FORMS, TOASTS, SPINNER) ── */
+body.dark_mode_active .card,
+body.dark_mode_active .form_card_modern {
+  background: rgba(21, 27, 43, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .form_section_header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .form_section_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .calculation_card {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .calculation_label {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .calculation_subtext {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .empty_state_card {
+  background: rgba(14, 23, 46, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Modal de Carga de Excel en Modo Oscuro */
+body.dark_mode_active .excel_import_card {
+  background: #0E172E !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.dark_mode_active .excel_dropzone {
+  border-color: #059669 !important;
+  background: rgba(5, 150, 105, 0.08) !important;
+}
+
+body.dark_mode_active .excel_dropzone:hover {
+  border-color: #34D399 !important;
+  background: rgba(5, 150, 105, 0.15) !important;
+}
+
+body.dark_mode_active .dropzone_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .dropzone_hint {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .import_info_box {
+  background: #111C35 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .info_value {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .sheets_summary_list {
+  background: #0B132B !important;
+}
+
+body.dark_mode_active .sheet_pill {
+  background: #14203D !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .sheet_pill_name {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .sheet_pill_info {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .modal_footer {
+  background: #0B132B !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .form_label {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .form_input,
+body.dark_mode_active .form_select,
+body.dark_mode_active .filter_select {
+  background: #111C35 !important;
+  color: #F8FAFC !important;
+  border-color: #2A3C60 !important;
+}
+
+body.dark_mode_active .toast {
+  background: #111C35 !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.dark_mode_active .precision_footer {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .footer_inst_name {
+  color: #94A3B8 !important;
+}
+
+/* ── 13. SEGURIDAD EN MODO CLARO (EVITAR LETRAS BLANCAS CUANDO MODO OSCURO ESTÁ APAGADO) ── */
+body:not(.dark_mode_active) .page_title {
+  color: #0F172A !important;
+}
+
+body:not(.dark_mode_active) .page_subtitle {
+  color: #64748B !important;
+}
+
+body:not(.dark_mode_active) select option {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+/* ── 14. FIRMA DIGITAL DEL CREADOR (ING. JOSÉ EDUARDO UREÑO FLORES) EN MODO OSCURO ── */
+body.dark_mode_active .sidebar_creator_badge,
+body.dark_mode_active .footer_creator_badge {
+  background: rgba(21, 27, 43, 0.92) !important;
+  border: 1px solid rgba(250, 204, 21, 0.22) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.dark_mode_active .sidebar_creator_badge:hover,
+body.dark_mode_active .footer_creator_badge:hover {
+  background: rgba(30, 58, 138, 0.35) !important;
+  border-color: rgba(250, 204, 21, 0.45) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark_mode_active .sidebar_creator_label,
+body.dark_mode_active .footer_creator_label {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .sidebar_creator_name,
+body.dark_mode_active .footer_creator_text {
+  color: #E2E8F0 !important;
+  text-shadow: none !important;
+}
+
+/* ── 15. NAVEGADOR HORIZONTAL Y SELECTOR DE VENTANA EN MODO OSCURO ── */
+body.dark_mode_active .chart_hnav_wrapper {
+  background: #0B132B !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .btn_hnav_step {
+  background: #1E293B !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .btn_hnav_step:hover {
+  background: #3B82F6 !important;
+  color: #FFFFFF !important;
+  border-color: #3B82F6 !important;
+}
+
+body.dark_mode_active .hnav_range_slider {
+  background: #1E293B !important;
+}
+
+body.dark_mode_active .hnav_range_slider::-webkit-slider-thumb {
+  background: #38BDF8 !important;
+  border-color: #0F172A !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
+}
+
+body.dark_mode_active .hnav_range_slider::-moz-range-thumb {
+  background: #38BDF8 !important;
+  border-color: #0F172A !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
+}
+
+body.dark_mode_active .hnav_badge_info {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38BDF8 !important;
+}
+
+body.dark_mode_active .hnav_hint_text {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .hnav_window_label {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .btn_hnav_pill {
+  background: #1E293B !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .btn_hnav_pill:hover {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .btn_hnav_pill.active {
+  background: #3B82F6 !important;
+  color: #FFFFFF !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5) !important;
+}
+
+body.dark_mode_active #modal_hnav_box {
+  background: #0B132B !important;
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ── 12. Badges de Límites Directos LI / LS en Modo Oscuro ── */
+body.dark_mode_active .limit_badge_item {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.dark_mode_active .limit_badge_item:focus-within {
+  border-color: #38BDF8 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45) !important;
+}
+
+body.dark_mode_active .limit_badge_label.limit_label_li,
+body.dark_mode_active .limit_badge_label.limit_label_ls {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #7DD3FC !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  text-shadow: none !important;
+}
+
+body.dark_mode_active .limit_direct_input {
+  background: rgba(15, 23, 42, 0.95) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+}
+
+body.dark_mode_active .limit_direct_input:hover {
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  background: rgba(15, 23, 42, 1) !important;
+}
+
+body.dark_mode_active .limit_direct_input:focus {
+  border-color: #38BDF8 !important;
+  background: #090E1A !important;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.6) !important;
+}
+
+/* Botón Expandir Tarjeta [⛶] en Modo Oscuro */
+body.dark_mode_active .btn_icon_card.btn_expand_card {
+  background: rgba(30, 41, 59, 0.75) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #38BDF8 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.dark_mode_active .btn_icon_card.btn_expand_card:hover {
+  background: rgba(56, 189, 248, 0.25) !important;
+  border-color: #38BDF8 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6) !important;
+}
+
+/* ── 13. Inspector Lateral de Muestras en Modo Oscuro ── */
+body.dark_mode_active .chart_side_inspector {
+  background: rgba(11, 19, 43, 0.88) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .inspector_header {
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important;
+}
+
+body.dark_mode_active .inspector_header_title {
+  color: #38BDF8 !important;
+}
+
+body.dark_mode_active .inspector_badge_pinned_count {
+  background: rgba(239, 68, 68, 0.25) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+body.dark_mode_active .inspector_btn_clear_all {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+body.dark_mode_active .inspector_body {
+  background: transparent;
+}
+
+body.dark_mode_active .inspector_body::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5) !important;
+}
+
+body.dark_mode_active .inspector_standby_title {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .inspector_standby_text {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .quas_inspector_card {
+  background: rgba(30, 41, 59, 0.75) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .quas_inspector_card:hover {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: #38BDF8 !important;
+}
+
+body.dark_mode_active .quas_inspector_card.pinned {
+  background: rgba(45, 26, 36, 0.65) !important;
+  border-color: #EF4444 !important;
+}
+body.dark_mode_active .modal_detail_drawer {
+  background: rgba(11, 19, 43, 0.94) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #F8FAFC !important;
+}
+body.dark_mode_active .detail_drawer_title { color: #38BDF8 !important; }
+body.dark_mode_active .detail_drawer_sub { color: #94A3B8 !important; }
+body.dark_mode_active .detail_jump_bar { background: rgba(15, 23, 42, 0.65) !important; border-bottom-color: rgba(56, 189, 248, 0.22) !important; }
+body.dark_mode_active .detail_jump_pill { background: rgba(56, 189, 248, 0.14) !important; color: #7DD3FC !important; border-color: rgba(56, 189, 248, 0.38) !important; }
+body.dark_mode_active .detail_jump_pill.active, body.dark_mode_active .detail_jump_pill:hover { background: #0284C7 !important; color: #FFFFFF !important; }
+body.dark_mode_active .detail_tank_section { background: rgba(15, 23, 42, 0.55) !important; border-color: rgba(56, 189, 248, 0.35) !important; }
+body.dark_mode_active .detail_section_head { border-bottom-color: rgba(56, 189, 248, 0.2) !important; }
+body.dark_mode_active .detail_cocto_card,
+body.dark_mode_active .detail_meta_row {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+  color: #E2E8F0 !important;
+}
+body.dark_mode_active .detail_cocto_head { border-bottom-color: rgba(148, 163, 184, 0.2) !important; }
+body.dark_mode_active .detail_cocto_line { background: rgba(56, 189, 248, 0.2) !important; color: #7DD3FC !important; }
+body.dark_mode_active .detail_cocto_brand { color: #34D399 !important; }
+body.dark_mode_active .detail_param_cell { background: rgba(30, 41, 59, 0.75) !important; border-color: rgba(148, 163, 184, 0.22) !important; }
+body.dark_mode_active .detail_param_cell.detail_param_ok { border-color: rgba(16, 185, 129, 0.5) !important; background: rgba(16, 185, 129, 0.14) !important; }
+body.dark_mode_active .detail_param_cell.detail_param_out { border-color: rgba(239, 68, 68, 0.6) !important; background: rgba(239, 68, 68, 0.18) !important; }
+body.dark_mode_active .detail_param_lbl { color: #94A3B8 !important; }
+body.dark_mode_active .detail_param_val { color: #F8FAFC !important; }
+body.dark_mode_active .detail_param_spec { color: #CBD5E1 !important; }
+body.dark_mode_active .inspector_coctos_pill_btn,
+body.dark_mode_active .inspector_detail_trigger_btn {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #38BDF8 !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+body.dark_mode_active .inspector_coctos_pill_btn:hover,
+body.dark_mode_active .inspector_detail_trigger_btn:hover {
+  background: #0284C7 !important; color: #FFFFFF !important;
+}
+body.dark_mode_active .detail_spc_kpi_card,
+body.dark_mode_active .detail_sample_chip_btn,
+body.dark_mode_active .detail_cocto_chip_btn {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #F8FAFC !important;
+}
+body.dark_mode_active .detail_spc_kpi_card.kpi_ok { border-color: rgba(16, 185, 129, 0.55) !important; background: rgba(16, 185, 129, 0.14) !important; }
+body.dark_mode_active .detail_spc_kpi_card.kpi_alert { border-color: rgba(239, 68, 68, 0.62) !important; background: rgba(239, 68, 68, 0.18) !important; }
+body.dark_mode_active .detail_spc_kpi_badge.badge_ok { background: rgba(16, 185, 129, 0.24) !important; color: #34D399 !important; }
+body.dark_mode_active .detail_spc_kpi_badge.badge_alert { background: rgba(239, 68, 68, 0.26) !important; color: #FCA5A5 !important; }
+body.dark_mode_active .detail_spc_kpi_val,
+body.dark_mode_active .detail_sample_chip_title,
+body.dark_mode_active .detail_sample_chip_btn.is_selected .detail_sample_chip_title { color: #F8FAFC !important; }
+body.dark_mode_active .detail_spc_kpi_lbl,
+body.dark_mode_active .detail_spc_kpi_meta,
+body.dark_mode_active .detail_interactive_hint,
+body.dark_mode_active .detail_sample_chip_sub,
+body.dark_mode_active .detail_cocto_chip_preview,
+body.dark_mode_active .detail_cocto_date { color: #94A3B8 !important; }
+body.dark_mode_active .detail_sample_chip_val,
+body.dark_mode_active .detail_sample_chip_cta { color: #38BDF8 !important; }
+body.dark_mode_active .detail_sample_chip_btn:hover,
+body.dark_mode_active .detail_cocto_chip_btn:hover {
+  border-color: #38BDF8 !important; background: rgba(30, 58, 95, 0.82) !important;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25) !important;
+}
+body.dark_mode_active .detail_sample_chip_btn.is_selected,
+body.dark_mode_active .detail_cocto_chip_btn.is_selected {
+  border-color: #38BDF8 !important; background: rgba(2, 132, 199, 0.28) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.36) !important;
+}
+body.dark_mode_active .detail_sample_chip_btn.is_selected .detail_sample_chip_val { color: #7DD3FC !important; }
+body.dark_mode_active .detail_sample_chip_btn.is_selected .detail_sample_chip_cta,
+body.dark_mode_active .detail_cocto_chip_btn.is_selected .detail_sample_chip_cta { color: #34D399 !important; }
+body.dark_mode_active .detail_chip_pill.chip_pill_amber { background: #FACC15 !important; color: #0F172A !important; }
+body.dark_mode_active .detail_chip_pill.chip_pill_cyan { background: rgba(56, 189, 248, 0.22) !important; color: #7DD3FC !important; border: 1px solid rgba(56, 189, 248, 0.35) !important; }
+body.dark_mode_active .detail_mini_action_btn { background: rgba(56, 189, 248, 0.16) !important; color: #7DD3FC !important; border-color: rgba(56, 189, 248, 0.42) !important; }
+body.dark_mode_active .detail_mini_action_btn:hover { background: #0284C7 !important; color: #FFFFFF !important; }
+body.dark_mode_active .detail_mini_action_btn.danger { background: rgba(239, 68, 68, 0.2) !important; color: #FCA5A5 !important; border-color: rgba(239, 68, 68, 0.48) !important; }
+body.dark_mode_active .detail_mini_action_btn.danger:hover { background: #DC2626 !important; color: #FFFFFF !important; }
+body.dark_mode_active .detail_samples_search { background: rgba(15, 23, 42, 0.95) !important; border-color: rgba(56, 189, 248, 0.38) !important; color: #F8FAFC !important; }
+body.dark_mode_active .detail_selection_bar { background: rgba(14, 116, 144, 0.24) !important; border-color: rgba(56, 189, 248, 0.42) !important; }
+body.dark_mode_active .detail_selection_count { color: #7DD3FC !important; }
+body.dark_mode_active .detail_deck_jump_pill { background: rgba(15, 23, 42, 0.9) !important; color: #7DD3FC !important; border-color: rgba(56, 189, 248, 0.42) !important; }
+body.dark_mode_active .detail_deck_jump_pill.active,
+body.dark_mode_active .detail_deck_jump_pill:hover { background: #0284C7 !important; color: #FFFFFF !important; }
+body.dark_mode_active .detail_meta_chip { background: rgba(30, 41, 59, 0.94) !important; border-color: rgba(56, 189, 248, 0.28) !important; color: #E2E8F0 !important; }
+
+body.dark_mode_active .quas_inspector_card_title {
+  color: #E0F2FE !important;
+}
+
+body.dark_mode_active .quas_inspector_card.pinned .quas_inspector_card_title {
+  color: #FECACA !important;
+}
+
+body.dark_mode_active .quas_inspector_grid {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+body.dark_mode_active .quas_inspector_row {
+  color: #E2E8F0 !important;
+}
+
+body.dark_mode_active .quas_inspector_btn_close:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 14. Tooltip Flotante HTML en Modo Oscuro ── */
+body.dark_mode_active .quas_scrollable_html_tooltip {
+  background: rgba(11, 19, 43, 0.97) !important;
+  border-color: #0284C7 !important;
+  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.65), 0 0 18px rgba(2, 132, 199, 0.35) !important;
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .quas_scrollable_html_tooltip.pos_right::after,
+body.dark_mode_active .quas_scrollable_html_tooltip.pos_left::after,
+body.dark_mode_active .quas_scrollable_html_tooltip.pos_above::after {
+  background: rgba(11, 19, 43, 0.98) !important;
+  border-color: #0284C7 !important;
+}
+
+body.dark_mode_active .quas_scrollable_html_tooltip.pos_below::after {
+  background: rgba(16, 36, 68, 0.98) !important;
+  border-color: #0284C7 !important;
+}
+
+body.dark_mode_active .quas_html_tooltip_header {
+  background: rgba(2, 132, 199, 0.22) !important;
+  border-bottom-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+body.dark_mode_active .quas_tooltip_title {
+  color: #E0F2FE !important;
+}
+
+body.dark_mode_active .quas_tooltip_scroll_indicator {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #38BDF8 !important;
+  border-bottom-color: rgba(56, 189, 248, 0.2) !important;
+}
+
+body.dark_mode_active .quas_html_tooltip_body {
+  scrollbar-color: #0284C7 rgba(15, 23, 42, 0.6) !important;
+}
+
+body.dark_mode_active .quas_html_tooltip_body::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.65) !important;
+}
+
+body.dark_mode_active .quas_tooltip_cluster_hint {
+  background: rgba(14, 165, 233, 0.12) !important;
+  border-top-color: rgba(56, 189, 248, 0.35) !important;
+  color: #BAE6FD !important;
+}
+
+body.dark_mode_active .quas_tooltip_cluster_msg b {
+  color: #38BDF8 !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_card {
+  background: rgba(30, 41, 59, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_card:hover {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_head {
+  color: #BAE6FD !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_dot {
+  color: #38BDF8 !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_name {
+  color: #38BDF8 !important;
+}
+
+body.dark_mode_active .quas_tooltip_item_name strong {
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .quas_tooltip_lbl {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .quas_tooltip_val {
+  color: #F1F5F9 !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════
+   MODO OSCURO: MODALES DE LABORATORIO DE CALIDAD (QUAS LAB)
+   ═════════════════════════════════════════════════════════════════ */
+body.dark_mode_active .quas_lab_modal_backdrop {
+  background: rgba(3, 7, 18, 0.82) !important;
+}
+
+body.dark_mode_active .quas_lab_modal_card {
+  background: #0E172E !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.dark_mode_active .quas_lab_modal_header {
+  background: linear-gradient(135deg, #091224 0%, #0F1C36 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .quas_lab_modal_body {
+  background: #080D1A !important;
+}
+
+/* CoA en Modo Oscuro */
+body.dark_mode_active .coa_batch_selector_bar {
+  background: #111C35 !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+body.dark_mode_active .coa_selector_label {
+  color: #93C5FD !important;
+}
+
+body.dark_mode_active .coa_select,
+body.dark_mode_active .calc_select,
+body.dark_mode_active .calc_select_compact,
+body.dark_mode_active .calc_input,
+body.dark_mode_active .calc_textarea,
+body.dark_mode_active .coa_notes_input {
+  background: #162238 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+body.dark_mode_active .coa_official_sheet {
+  background: #0F172A !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.dark_mode_active .coa_corp_name {
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .coa_corp_sub {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .coa_corp_iso {
+  color: #64748B !important;
+}
+
+body.dark_mode_active .coa_cert_folio {
+  color: #60A5FA !important;
+}
+
+body.dark_mode_active .coa_cert_date {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .coa_meta_grid {
+  background: #162238 !important;
+}
+
+body.dark_mode_active .coa_meta_title {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .coa_meta_value {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .coa_verdict_banner {
+  background: #162238 !important;
+}
+
+body.dark_mode_active .coa_verdict_explanation {
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .coa_table_wrapper {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .coa_results_table thead {
+  background: #1E293B !important;
+}
+
+body.dark_mode_active .coa_results_table th {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .coa_results_table td {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #E2E8F0 !important;
+}
+
+body.dark_mode_active .coa_results_table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+body.dark_mode_active .coa_results_table tr:hover {
+  background: rgba(59, 130, 246, 0.12) !important;
+}
+
+body.dark_mode_active .coa_results_table .coa_val_cell {
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .coa_obs_heading {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .coa_signatures_grid {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .coa_sig_name {
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .coa_sig_role {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .coa_stamp_shield {
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+body.dark_mode_active .coa_sheet_footer {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  color: #64748B !important;
+}
+
+/* Calculadora Cervecera en Modo Oscuro */
+body.dark_mode_active .calc_tabs_bar {
+  background: #091224 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .calc_tab_btn {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .calc_tab_btn.active {
+  color: #60A5FA !important;
+  border-bottom-color: #3B82F6 !important;
+  background: rgba(59, 130, 246, 0.15) !important;
+}
+
+body.dark_mode_active .calc_intro_box {
+  background: rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+  color: #BAE6FD !important;
+}
+
+body.dark_mode_active .calc_label {
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .calc_input_wrap {
+  background: #162238 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+body.dark_mode_active .calc_unit {
+  background: #1E293B !important;
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .calc_result_card {
+  background: #0E172E !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .calc_result_header {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .calc_result_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .calc_kpi_box {
+  background: #162238 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .calc_kpi_box.highlight_box {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+}
+
+body.dark_mode_active .calc_kpi_lbl {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .calc_kpi_val {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .calc_kpi_val.text_primary {
+  color: #60A5FA !important;
+}
+
+body.dark_mode_active .calc_kpi_val.text_accent {
+  color: #34D399 !important;
+}
+
+body.dark_mode_active .calc_formula_breakdown {
+  background: #162238 !important;
+  color: #E2E8F0 !important;
+  border-left-color: #3B82F6 !important;
+}
+
+body.dark_mode_active .btn_lab_secondary {
+  background: #162238 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .btn_lab_secondary:hover {
+  background: #1E293B !important;
+  color: #FFFFFF !important;
+}
+
+body.dark_mode_active .blend_col_card,
+body.dark_mode_active .converter_card {
+  background: #0E172E !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .blend_col_header,
+body.dark_mode_active .converter_title {
+  color: #60A5FA !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .conv_result_box {
+  background: #162238 !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+body.dark_mode_active .conv_result_box span {
+  color: #60A5FA !important;
+}
+
+body.dark_mode_active .conv_result_box strong {
+  color: #BAE6FD !important;
+}
+
+/* Relevo de Turno en Modo Oscuro */
+body.dark_mode_active .handover_form_panel,
+body.dark_mode_active .handover_list_panel {
+  background: #0E172E !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .panel_sub_title {
+  color: #60A5FA !important;
+}
+
+body.dark_mode_active .handover_list_header {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .handover_card {
+  background: #162238 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .handover_card.priority_urgent {
+  background: rgba(239, 68, 68, 0.15) !important;
+}
+
+body.dark_mode_active .handover_card.is_resolved {
+  background: rgba(30, 41, 59, 0.5) !important;
+}
+
+body.dark_mode_active .handover_card_topic {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .handover_card_time {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .handover_card_text {
+  color: #CBD5E1 !important;
+}
+
+body.dark_mode_active .handover_card_footer {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark_mode_active .handover_card_info {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .btn_log_toggle {
+  background: #1E293B !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #E2E8F0 !important;
+}
+
+/* Reglas de Nelson en Modo Oscuro */
+body.dark_mode_active .nelson_summary_banner.is_perfect {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+body.dark_mode_active .nelson_summary_banner.is_warning {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+body.dark_mode_active .nelson_summary_banner.is_critical {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+body.dark_mode_active .nelson_summary_title {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .nelson_summary_sub {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .nelson_rule_card {
+  background: #0E172E !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark_mode_active .nelson_rule_card.rule_warning {
+  background: rgba(245, 158, 11, 0.08) !important;
+}
+
+body.dark_mode_active .nelson_rule_card.rule_critical {
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+body.dark_mode_active .nelson_rule_name {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .nelson_rule_definition {
+  color: #94A3B8 !important;
+}
+
+body.dark_mode_active .nelson_violation_details {
+  background: #162238 !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+body.dark_mode_active .violation_item strong {
+  color: #F8FAFC !important;
+}
+
+body.dark_mode_active .violation_item.corrective_box {
+  background: rgba(37, 99, 235, 0.2) !important;
+  color: #BFDBFE !important;
+  border-left-color: #60A5FA !important;
+}
+
+body.dark_mode_active .nelson_guide_footer {
+  background: rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(59, 130, 246, 0.3) !important;
+  color: #BAE6FD !important;
+}
+
+
+
+

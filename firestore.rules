@@ -1,0 +1,460 @@
+rules_version = '2';
+
+// ==============================================================================
+// PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+// CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+// SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+// Regla de Negocio: Solo usuarios autenticados con correo @ab-inbev.com o @gmodelo.com.mx
+//                   (verificación obligatoria de PIN para datos operativos)
+// ==============================================================================
+//
+// ==============================================================================
+// MODELO DE DATOS ASUMIDO / ASSUMED DATA MODEL
+// ==============================================================================
+//
+// 1. Colección: auth_pins/{docId}
+//    - Propósito: Almacén exclusivo de servidor (Cloud Functions / Admin SDK) para
+//      hashes HMAC-SHA256 con sal de PINs de 6 dígitos, cooldowns, bitácoras
+//      horarias de envío y tokens temporales de recuperación (256 bits).
+//    - Acceso cliente: DENEGADO TOTALMENTE (read: false, write: false).
+//
+// 2. Colección: users/{userId}
+//    - Document ID: Firebase Auth UID (request.auth.uid)
+//    - Campos en creación cliente (inmediatamente tras createUserWithEmailAndPassword,
+//      cuando request.auth.token.email_verified aún es false):
+//      - uid: string (requerido, inmutable, igual a userId y request.auth.uid)
+//      - email: string (requerido, inmutable, formato correo válido @ab-inbev.com o @gmodelo.com.mx,
+//               igual a request.auth.token.email.lower())
+//      - displayName: string (requerido, 1..120 chars, no vacío tras trim)
+//      - role: string (requerido, inmutable para cliente; en creación DEBE ser
+//              'operator'; valores del sistema: 'operator' | 'supervisor' | 'admin')
+//      - status: string (requerido, inmutable para cliente; en creación DEBE ser
+//                'pending_verification'; sistema: 'pending_verification' | 'active')
+//      - emailVerified: bool (requerido, inmutable para cliente; en creación DEBE ser false)
+//      - createdAt: timestamp (requerido en creación cliente, inmutable, reciente/request.time)
+//      - updatedAt: timestamp (requerido, reciente/request.time al crear o modificar)
+//    - Campos opcionales de metadatos personales y de planta (auto-registro / perfil):
+//      - firstName: string (opcional, <= 80 chars, editable por propietario verificado)
+//      - paternalLastName: string (opcional, <= 80 chars, editable por propietario verificado)
+//      - maternalLastName: string (opcional, <= 80 chars, editable por propietario verificado)
+//      - area: string (opcional, <= 80 chars, editable por propietario verificado)
+//      - plant: string (opcional, <= 80 chars, editable por propietario verificado)
+//      - phone: string (opcional, <= 40 chars, editable por propietario verificado)
+//    - Campos opcionales administrados por Cloud Functions (Admin SDK tras PIN):
+//      - verifiedAt: timestamp | string ISO-8601 (inmutable para cliente)
+//      - passwordResetAt: timestamp | string ISO-8601 (inmutable para cliente)
+//    - Acceso cliente:
+//      - read: propietario autenticado con correo @ab-inbev.com o @gmodelo.com.mx (antes o después del PIN)
+//      - create: propietario autenticado @ab-inbev.com o @gmodelo.com.mx con esquema estricto inicial
+//      - update: SOLO propietario corporativo verificado (email_verified == true),
+//                manteniendo inmutables uid, email, role, status, emailVerified,
+//                verifiedAt, passwordResetAt y createdAt; solo displayName, updatedAt
+//                y los metadatos opcionales (firstName, paternalLastName,
+//                maternalLastName, area, plant, phone) pueden modificarse.
+//      - delete: DENEGADO (false).
+//
+// 3. Colección: _consolidated_datasets/{docId}
+//    - Document IDs válidos:
+//      - {proceso}_manifest
+//      - {proceso}_chunk_{0..9999}
+//      - {proceso}_manual_entries
+//      donde {proceso} in ['mostos', 'fermentaciones', 'reposos', 'integrado']
+//    - Subtipos:
+//      a) Manifiesto: process, total_records (int), total_chunks (int), encoding,
+//         content_hash, chunk_hashes (list <= 1000), total_bytes (int),
+//         has_manual_entries (bool), manual_updated_at (ISO), source, updated_at (ISO)
+//      b) Chunk: process, chunk_index (int 0..9999), count (int), encoding,
+//         chunk_hash, bytes (int <= 1048576), updated_at (ISO),
+//         payload_gzip (bytes <= 1000000) o payload_json (string <= 1000000)
+//      c) Capturas manuales: process, count (int 0..500), records (list <= 500),
+//         last_updated (ISO)
+//    - Acceso cliente: SOLO usuarios @ab-inbev.com o @gmodelo.com.mx con email_verified == true.
+//      (delete permitido únicamente para limpieza de chunks _chunk_N).
+//
+// 4. Colección: _metadata/{docId}
+//    - Document ID válido: 'schemas'
+//    - Campos: mapas dinámicos de columnas por marca/hoja para los 4 procesos
+//      ('mostos', 'fermentaciones', 'reposos', 'integrado') y sus firmas '*_hash'.
+//    - Acceso cliente: read, create, update SOLO usuarios @ab-inbev.com o @gmodelo.com.mx con
+//      email_verified == true; delete denegado.
+//
+// 5. Colecciones operativas: mostos/{docId}, fermentaciones/{docId},
+//    reposos/{docId}, integrado/{docId}
+//    - Document ID válido: [A-Za-z0-9_-]{1,128}
+//    - Campos: registros dinámicos de análisis fisicoquímicos (<= 150 atributos,
+//      acotados contra payload DoS y consistentes con el proceso).
+//    - Acceso cliente: SOLO usuarios @ab-inbev.com o @gmodelo.com.mx con email_verified == true.
+//
+// 6. Catch-all por defecto: /{document=**} -> read, write: if false;
+// ==============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // FUNCIONES AUXILIARES DE SEGURIDAD / HELPER FUNCTIONS
+    // =========================================================================
+
+    // Verifica sesión autenticada válida en Firebase Auth (equiv. isAuthenticated)
+    function esta_autenticado() {
+      return request.auth != null;
+    }
+
+    // Verifica que el usuario autenticado sea dueño del documento (equiv. isOwner)
+    function es_propietario(userId) {
+      return esta_autenticado() && request.auth.uid == userId;
+    }
+
+    // Verifica que el campo uid en creación coincida con el usuario autenticado (equiv. uidUnchanged)
+    function uid_sin_alterar_en_creacion() {
+      return !('uid' in request.resource.data)
+        || request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verifica que el campo uid no sea modificado en actualización (equiv. uidNotModified)
+    function uid_inmutable_en_actualizacion() {
+      return !('uid' in request.resource.data)
+        || request.resource.data.uid == resource.data.uid;
+    }
+
+    // Valida formato estándar de correo electrónico y longitud acotada
+    function es_correo_valido(correo) {
+      return correo is string
+        && correo.size() >= 6
+        && correo.size() <= 254
+        && correo.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Valida formato estándar y dominio corporativo autorizado (@ab-inbev.com o @gmodelo.com.mx, insensible a mayúsculas)
+    function es_correo_corporativo_autorizado(correo) {
+      return es_correo_valido(correo)
+        && correo.lower().matches('^[a-z0-9._%+-]+@(ab-inbev\\.com|gmodelo\\.com\\.mx)$');
+    }
+
+    // Regla estricta de dominio corporativo (@ab-inbev.com o @gmodelo.com.mx, insensible a mayúsculas)
+    function tiene_correo_corporativo_autorizado() {
+      return esta_autenticado()
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        && es_correo_corporativo_autorizado(request.auth.token.email);
+    }
+
+    // Exige dominio corporativo (@ab-inbev.com o @gmodelo.com.mx) Y correo verificado mediante PIN de 6 dígitos
+    function tiene_correo_corporativo_verificado() {
+      return tiene_correo_corporativo_autorizado()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true;
+    }
+
+    // Valida que un timestamp sea reciente (entre los últimos 5 minutos y request.time)
+    function es_timestamp_reciente(valor_tiempo) {
+      return valor_tiempo is timestamp
+        && valor_tiempo > request.time - duration.value(5, 'm')
+        && valor_tiempo <= request.time;
+    }
+
+    // Valida formato ISO-8601 (YYYY-MM-DD o YYYY-MM-DDTHH:MM:SS[.sss][Z|+HH:MM])
+    function es_fecha_iso_valida(cadena_fecha) {
+      return cadena_fecha is string
+        && cadena_fecha.size() >= 10
+        && cadena_fecha.size() <= 40
+        && cadena_fecha.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?)?$');
+    }
+
+    // Valida formato alfanumérico seguro para IDs de documentos operativos
+    function es_doc_id_seguro(docId) {
+      return docId is string && docId.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
+    // Valida nombre de proceso cervecero autorizado en QUAS Lab
+    function es_proceso_valido(nombre_proceso) {
+      return nombre_proceso is string
+        && nombre_proceso in ['mostos', 'fermentaciones', 'reposos', 'integrado'];
+    }
+
+    // Valida campo de texto opcional acotado en tipo y longitud máxima
+    function es_texto_opcional_acotado(datos, campo, max_longitud) {
+      return !(campo in datos)
+        || (datos[campo] is string && datos[campo].size() <= max_longitud);
+    }
+
+    // =========================================================================
+    // VALIDADORES DE DOMINIO / DOMAIN VALIDATORS
+    // =========================================================================
+
+    // Validador base del perfil de usuario (aplicado tanto en create como en update)
+    function es_perfil_usuario_valido(userId, datos) {
+      let campos_permitidos = [
+        'uid', 'email', 'displayName', 'role', 'status',
+        'emailVerified', 'verifiedAt', 'passwordResetAt', 'createdAt', 'updatedAt',
+        'firstName', 'paternalLastName', 'maternalLastName', 'area', 'plant', 'phone'
+      ];
+      let campos_base_requeridos = [
+        'uid', 'email', 'displayName', 'role', 'status', 'emailVerified', 'updatedAt'
+      ];
+      return datos is map
+        && datos.keys().hasOnly(campos_permitidos)
+        && datos.keys().hasAll(campos_base_requeridos)
+        && datos.uid is string
+        && datos.uid == userId
+        && datos.uid == request.auth.uid
+        && datos.email is string
+        && es_correo_corporativo_autorizado(datos.email)
+        && datos.email == request.auth.token.email.lower()
+        && datos.displayName is string
+        && datos.displayName.trim().size() >= 1
+        && datos.displayName.size() <= 120
+        && datos.role is string
+        && datos.role in ['operator', 'supervisor', 'admin']
+        && datos.status is string
+        && datos.status in ['pending_verification', 'active']
+        && datos.emailVerified is bool
+        && es_texto_opcional_acotado(datos, 'firstName', 80)
+        && es_texto_opcional_acotado(datos, 'paternalLastName', 80)
+        && es_texto_opcional_acotado(datos, 'maternalLastName', 80)
+        && es_texto_opcional_acotado(datos, 'area', 80)
+        && es_texto_opcional_acotado(datos, 'plant', 80)
+        && es_texto_opcional_acotado(datos, 'phone', 40)
+        && (!('createdAt' in datos) || (datos.createdAt is timestamp) || es_fecha_iso_valida(datos.createdAt))
+        && (!('verifiedAt' in datos) || (datos.verifiedAt is timestamp) || es_fecha_iso_valida(datos.verifiedAt))
+        && (!('passwordResetAt' in datos) || (datos.passwordResetAt is timestamp) || es_fecha_iso_valida(datos.passwordResetAt))
+        && (datos.updatedAt is timestamp || es_fecha_iso_valida(datos.updatedAt));
+    }
+
+    // Reglas estrictas de creación inicial de perfil (sin auto-escalamiento de rol ni estado verificado)
+    function es_creacion_perfil_usuario_valida(datos) {
+      let campos_creacion_requeridos = [
+        'uid', 'email', 'displayName', 'role', 'status',
+        'emailVerified', 'createdAt', 'updatedAt'
+      ];
+      let campos_creacion_permitidos = [
+        'uid', 'email', 'displayName', 'role', 'status',
+        'emailVerified', 'createdAt', 'updatedAt',
+        'firstName', 'paternalLastName', 'maternalLastName', 'area', 'plant', 'phone'
+      ];
+      return datos.keys().hasOnly(campos_creacion_permitidos)
+        && datos.keys().hasAll(campos_creacion_requeridos)
+        && uid_sin_alterar_en_creacion()
+        && datos.role == 'operator'
+        && datos.status == 'pending_verification'
+        && datos.emailVerified == false
+        && es_timestamp_reciente(datos.createdAt)
+        && es_timestamp_reciente(datos.updatedAt)
+        && datos.updatedAt >= datos.createdAt;
+    }
+
+    // Reglas estrictas de actualización de perfil (displayName, updatedAt y metadatos opcionales editables por propietario verificado)
+    function es_actualizacion_perfil_usuario_valida(nuevo, actual) {
+      let campos_inmutables = [
+        'uid', 'email', 'role', 'status',
+        'emailVerified', 'verifiedAt', 'passwordResetAt', 'createdAt'
+      ];
+      let campos_editables = [
+        'displayName', 'updatedAt',
+        'firstName', 'paternalLastName', 'maternalLastName', 'area', 'plant', 'phone'
+      ];
+      let campos_modificados = nuevo.diff(actual).affectedKeys();
+      return uid_inmutable_en_actualizacion()
+        && campos_modificados.hasOnly(campos_editables)
+        && !campos_modificados.hasAny(campos_inmutables)
+        && (!('updatedAt' in campos_modificados) || es_timestamp_reciente(nuevo.updatedAt));
+    }
+
+    // Validador de manifiesto en _consolidated_datasets/{proceso}_manifest
+    function es_manifiesto_consolidado_valido(docId, datos) {
+      let campos_permitidos = [
+        'process', 'total_records', 'total_chunks', 'encoding',
+        'content_hash', 'chunk_hashes', 'total_bytes',
+        'has_manual_entries', 'manual_updated_at', 'source', 'updated_at'
+      ];
+      return datos is map
+        && datos.keys().hasOnly(campos_permitidos)
+        && ('process' in datos || 'has_manual_entries' in datos)
+        && (!('process' in datos) || (es_proceso_valido(datos.process) && docId == datos.process + '_manifest'))
+        && (!('total_records' in datos) || (datos.total_records is int && datos.total_records >= 0 && datos.total_records <= 5000000))
+        && (!('total_chunks' in datos) || (datos.total_chunks is int && datos.total_chunks >= 0 && datos.total_chunks <= 1000))
+        && (!('encoding' in datos) || (datos.encoding is string && datos.encoding in ['gzip_col_v2', 'col_v2']))
+        && (!('content_hash' in datos) || (datos.content_hash is string && datos.content_hash.size() >= 1 && datos.content_hash.size() <= 128))
+        && (!('chunk_hashes' in datos) || (datos.chunk_hashes is list && datos.chunk_hashes.size() <= 1000))
+        && (!('total_bytes' in datos) || (datos.total_bytes is int && datos.total_bytes >= 0 && datos.total_bytes <= 500000000))
+        && (!('has_manual_entries' in datos) || datos.has_manual_entries is bool)
+        && (!('manual_updated_at' in datos) || es_fecha_iso_valida(datos.manual_updated_at))
+        && (!('source' in datos) || (datos.source is string && datos.source.size() >= 1 && datos.source.size() <= 64))
+        && (!('updated_at' in datos) || es_fecha_iso_valida(datos.updated_at));
+    }
+
+    // Validador de chunk comprimido en _consolidated_datasets/{proceso}_chunk_{N}
+    function es_chunk_consolidado_valido(docId, datos) {
+      let campos_permitidos = [
+        'process', 'chunk_index', 'count', 'encoding',
+        'chunk_hash', 'bytes', 'updated_at', 'payload_gzip', 'payload_json'
+      ];
+      let campos_requeridos = ['process', 'chunk_index', 'count', 'encoding', 'updated_at'];
+      return datos is map
+        && datos.keys().hasOnly(campos_permitidos)
+        && datos.keys().hasAll(campos_requeridos)
+        && es_proceso_valido(datos.process)
+        && docId.matches('^' + datos.process + '_chunk_[0-9]{1,4}$')
+        && datos.chunk_index is int && datos.chunk_index >= 0 && datos.chunk_index <= 9999
+        && datos.count is int && datos.count >= 0 && datos.count <= 500000
+        && datos.encoding is string && datos.encoding in ['gzip_col_v2', 'col_v2']
+        && (!('chunk_hash' in datos) || (datos.chunk_hash is string && datos.chunk_hash.size() >= 1 && datos.chunk_hash.size() <= 128))
+        && (!('bytes' in datos) || (datos.bytes is int && datos.bytes >= 0 && datos.bytes <= 1048576))
+        && es_fecha_iso_valida(datos.updated_at)
+        && (
+          (datos.encoding == 'gzip_col_v2' && ('payload_gzip' in datos) && datos.payload_gzip is bytes && datos.payload_gzip.size() <= 1000000)
+          || (datos.encoding == 'col_v2' && ('payload_json' in datos) && datos.payload_json is string && datos.payload_json.size() <= 1000000)
+        );
+    }
+
+    // Validador de capturas manuales en _consolidated_datasets/{proceso}_manual_entries
+    function es_entradas_manuales_consolidadas_valido(docId, datos) {
+      let campos_permitidos = ['process', 'count', 'records', 'last_updated'];
+      return datos is map
+        && datos.keys().hasOnly(campos_permitidos)
+        && datos.keys().hasAll(campos_permitidos)
+        && es_proceso_valido(datos.process)
+        && docId == datos.process + '_manual_entries'
+        && datos.count is int && datos.count >= 0 && datos.count <= 500
+        && datos.records is list && datos.records.size() <= 500 && datos.records.size() == datos.count
+        && es_fecha_iso_valida(datos.last_updated);
+    }
+
+    // Validador unificado para _consolidated_datasets/{docId} (usado en create y update)
+    function es_documento_consolidado_valido(docId, datos) {
+      return docId.matches('^(mostos|fermentaciones|reposos|integrado)_(manifest|manual_entries|chunk_[0-9]{1,4})$')
+        && (
+          (docId.matches('.*_manifest$') && es_manifiesto_consolidado_valido(docId, datos))
+          || (docId.matches('.*_chunk_[0-9]{1,4}$') && es_chunk_consolidado_valido(docId, datos))
+          || (docId.matches('.*_manual_entries$') && es_entradas_manuales_consolidadas_valido(docId, datos))
+        );
+    }
+
+    // Validador de esquemas dinámicos por marca en _metadata/schemas
+    function es_documento_metadata_valido(docId, datos) {
+      let campos_permitidos = [
+        'mostos', 'mostos_hash',
+        'fermentaciones', 'fermentaciones_hash',
+        'reposos', 'reposos_hash',
+        'integrado', 'integrado_hash'
+      ];
+      return docId == 'schemas'
+        && datos is map
+        && datos.keys().size() >= 1
+        && datos.keys().hasOnly(campos_permitidos)
+        && (!('mostos' in datos) || (datos.mostos is map && datos.mostos.keys().size() <= 100))
+        && (!('fermentaciones' in datos) || (datos.fermentaciones is map && datos.fermentaciones.keys().size() <= 100))
+        && (!('reposos' in datos) || (datos.reposos is map && datos.reposos.keys().size() <= 100))
+        && (!('integrado' in datos) || (datos.integrado is map && datos.integrado.keys().size() <= 100))
+        && (!('mostos_hash' in datos) || (datos.mostos_hash is string && datos.mostos_hash.size() >= 1 && datos.mostos_hash.size() <= 128))
+        && (!('fermentaciones_hash' in datos) || (datos.fermentaciones_hash is string && datos.fermentaciones_hash.size() >= 1 && datos.fermentaciones_hash.size() <= 128))
+        && (!('reposos_hash' in datos) || (datos.reposos_hash is string && datos.reposos_hash.size() >= 1 && datos.reposos_hash.size() <= 128))
+        && (!('integrado_hash' in datos) || (datos.integrado_hash is string && datos.integrado_hash.size() >= 1 && datos.integrado_hash.size() <= 128));
+    }
+
+    // Validador de registros operativos individuales (mostos, fermentaciones, reposos, integrado)
+    function es_registro_operativo_valido(docId, proceso_esperado, datos) {
+      return es_doc_id_seguro(docId)
+        && datos is map
+        && datos.keys().size() >= 1
+        && datos.keys().size() <= 150
+        && (!('proceso' in datos) || (datos.proceso is string && datos.proceso == proceso_esperado))
+        && (!('id' in datos) || (datos.id is string && datos.id.size() >= 1 && datos.id.size() <= 128))
+        && (!('marca' in datos) || datos.marca == null || (datos.marca is string && datos.marca.size() <= 120))
+        && (!('categoria' in datos) || datos.categoria == null || (datos.categoria is string && datos.categoria.size() <= 120))
+        && (!('pestaña' in datos) || datos['pestaña'] == null || (datos['pestaña'] is string && datos['pestaña'].size() <= 120))
+        && (!('observaciones' in datos) || datos.observaciones == null || (datos.observaciones is string && datos.observaciones.size() <= 1000))
+        && (!('updated_at' in datos) || datos.updated_at == null || datos.updated_at is timestamp || es_fecha_iso_valida(datos.updated_at))
+        && (!('createdAt' in datos) || datos.createdAt == null || datos.createdAt is timestamp || es_fecha_iso_valida(datos.createdAt));
+    }
+
+    // Valida actualización de registros operativos preservando campos inmutables (createdAt, proceso)
+    function es_actualizacion_operativa_valida(docId, proceso_esperado) {
+      return es_registro_operativo_valido(docId, proceso_esperado, request.resource.data)
+        && (!('createdAt' in resource.data) || (('createdAt' in request.resource.data) && request.resource.data.createdAt == resource.data.createdAt))
+        && (!('proceso' in resource.data) || (('proceso' in request.resource.data) && request.resource.data.proceso == resource.data.proceso));
+    }
+
+    // =========================================================================
+    // REGLAS POR COLECCIÓN / COLLECTION RULES
+    // =========================================================================
+
+    // 1. PINs criptográficos y tokens de recuperación (EXCLUSIVO SERVIDOR / Admin SDK)
+    match /auth_pins/{docId} {
+      allow read, write: if false;
+    }
+
+    // 2. Perfiles de usuario: lectura y creación inicial antes del PIN; actualización solo tras verificación
+    match /users/{userId} {
+      allow read: if tiene_correo_corporativo_autorizado() && es_propietario(userId);
+      allow create: if tiene_correo_corporativo_autorizado()
+        && es_propietario(userId)
+        && es_perfil_usuario_valido(userId, request.resource.data)
+        && es_creacion_perfil_usuario_valida(request.resource.data);
+      allow update: if tiene_correo_corporativo_verificado()
+        && es_propietario(userId)
+        && es_perfil_usuario_valido(userId, request.resource.data)
+        && es_actualizacion_perfil_usuario_valida(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    // 3. Datasets consolidados en chunks GZIP binarios, manifiestos y capturas manuales
+    match /_consolidated_datasets/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create, update: if tiene_correo_corporativo_verificado()
+        && es_documento_consolidado_valido(docId, request.resource.data);
+      allow delete: if tiene_correo_corporativo_verificado()
+        && docId.matches('^(mostos|fermentaciones|reposos|integrado)_chunk_[0-9]{1,4}$');
+    }
+
+    // 4. Metadatos de esquemas dinámicos por proceso y marca (_metadata/schemas)
+    match /_metadata/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create, update: if tiene_correo_corporativo_verificado()
+        && es_documento_metadata_valido(docId, request.resource.data);
+      allow delete: if false;
+    }
+
+    // 5. Colecciones operativas de laboratorio (solo personal corporativo verificado por PIN)
+    match /mostos/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create: if tiene_correo_corporativo_verificado()
+        && es_registro_operativo_valido(docId, 'mostos', request.resource.data);
+      allow update: if tiene_correo_corporativo_verificado()
+        && es_actualizacion_operativa_valida(docId, 'mostos');
+      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+    }
+
+    match /fermentaciones/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create: if tiene_correo_corporativo_verificado()
+        && es_registro_operativo_valido(docId, 'fermentaciones', request.resource.data);
+      allow update: if tiene_correo_corporativo_verificado()
+        && es_actualizacion_operativa_valida(docId, 'fermentaciones');
+      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+    }
+
+    match /reposos/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create: if tiene_correo_corporativo_verificado()
+        && es_registro_operativo_valido(docId, 'reposos', request.resource.data);
+      allow update: if tiene_correo_corporativo_verificado()
+        && es_actualizacion_operativa_valida(docId, 'reposos');
+      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+    }
+
+    match /integrado/{docId} {
+      allow read: if tiene_correo_corporativo_verificado();
+      allow create: if tiene_correo_corporativo_verificado()
+        && es_registro_operativo_valido(docId, 'integrado', request.resource.data);
+      allow update: if tiene_correo_corporativo_verificado()
+        && es_actualizacion_operativa_valida(docId, 'integrado');
+      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+    }
+
+    // 6. Denegar cualquier otra colección o subcolección por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

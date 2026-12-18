@@ -1,0 +1,148 @@
+/* ==============================================================================
+ * PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+ * CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+ * SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+ * Queda prohibida la remoción o alteración de esta firma sin la clave autorizada.
+ * En esta parte diseñé los estilos visuales de este módulo de la interfaz QUAS Lab.
+ * ============================================================================== */
+
+/**
+ * global.css
+ * Estilos globales, reset CSS, tipografía base y animaciones
+ * Proyecto QUAS - Laboratorio de Calidad
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+@import './variables.css';
+
+/* ── Reset CSS ── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  /* Escala tipográfica base legible (14px) para dashboard, KPIs, gráficas y tablas. */
+  font-size: 14px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 1700px) {
+  html { font-size: 15px; }
+}
+
+body {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-primary);
+  background:
+    radial-gradient(circle at 15% 50%, rgba(234, 179, 8, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(100, 116, 139, 0.05), transparent 40%),
+    var(--color-background);
+  background-attachment: fixed;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ── Tipografía ── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+h1 { font-size: var(--font-size-3xl); }
+h2 { font-size: var(--font-size-2xl); }
+h3 { font-size: var(--font-size-xl); }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover { color: var(--color-primary-hover); }
+
+/* ── Utilidades ── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* ── Scrollbar personalizado ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-background); }
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-light);
+  border-radius: var(--border-radius-full);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
+
+/* ── Animaciones globales ── */
+@keyframes fade_in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide_in_left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slide_in_right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse_glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(26, 35, 126, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(26, 35, 126, 0.4); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate_fade_in { animation: fade_in 0.4s ease forwards; }
+.animate_slide_left { animation: slide_in_left 0.3s ease forwards; }
+.animate_slide_right { animation: slide_in_right 0.3s ease forwards; }
+
+/* ── Layout principal ── */
+#app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main_content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  padding: var(--spacing-lg);
+  padding-top: calc(var(--navbar-height) + var(--spacing-lg));
+  transition: margin-left var(--transition-normal);
+  min-height: 100vh;
+}
+
+.main_content.sidebar_collapsed {
+  margin-left: var(--sidebar-collapsed-width);
+}
+
+/* ── Estado auth (sin sidebar) ── */
+.auth_layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--color-dark) 0%, var(--color-primary) 100%);
+}

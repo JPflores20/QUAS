@@ -1,0 +1,227 @@
+/* ==============================================================================
+ * PROPIEDAD INTELECTUAL Y FIRMA DIGITAL
+ * CREADOR DEL PROGRAMA: Ing. José Eduardo Ureño Flores
+ * SISTEMA: QUAS Lab — Control Estadístico y Calidad de Procesos Cerveceros
+ * Queda prohibida la remoción o alteración de esta firma sin la clave autorizada.
+ * En esta parte diseñé los estilos visuales de este módulo de la interfaz QUAS Lab.
+ * ============================================================================== */
+
+/**
+ * category_sidebar.css
+ * Estilos para la barra lateral secundaria de categorías a la derecha del menú principal
+ */
+
+#category_sidebar_container {
+  width: 204px;
+  min-width: 204px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 44px;
+  height: calc(100vh - 44px);
+  background: var(--bg-card, #FFFFFF);
+  border-right: 1px solid var(--border-color, #E2E8F0);
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease, min-width 0.2s ease;
+}
+
+#category_sidebar_container.collapsed {
+  width: 44px;
+  min-width: 44px;
+}
+
+#category_sidebar_container.collapsed .category_sidebar_title_box,
+#category_sidebar_container.collapsed .category_total_badge,
+#category_sidebar_container.collapsed .category_search_wrap,
+#category_sidebar_container.collapsed .category_nav {
+  display: none !important;
+}
+
+#category_sidebar_container.collapsed .category_sidebar_header {
+  justify-content: center;
+  padding: 0.6rem 0;
+  border-bottom: none;
+}
+
+.category_sidebar_toggle {
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  color: #475569;
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  cursor: pointer;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.category_sidebar_toggle:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+@media (max-width: 1100px) {
+  #category_sidebar_container:not(.collapsed) {
+    width: 185px;
+    min-width: 185px;
+  }
+}
+
+.category_sidebar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.65rem;
+  background: var(--bg-card, #FAFAFA);
+}
+
+.category_sidebar_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0 0.5rem 0.75rem;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 0.75rem;
+}
+
+.category_sidebar_title_box {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.category_sidebar_icon {
+  font-size: 1.1rem;
+}
+
+.category_sidebar_title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1E293B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.category_total_badge {
+  background: #E2E8F0;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+.category_search_wrap {
+  margin-bottom: 0.65rem;
+  padding: 0 0.25rem;
+}
+
+.category_search_input {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+  color: #1E293B;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.category_search_input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(26, 35, 126, 0.15);
+}
+
+.category_nav {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.category_list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.category_item {
+  border-radius: 6px;
+}
+
+.category_btn {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #475569;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.category_btn:hover {
+  background: #EEF2F6;
+  color: var(--color-primary);
+}
+
+.category_item.active .category_btn {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(26, 35, 126, 0.2);
+}
+
+.category_label_box {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.category_bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  flex-shrink: 0;
+}
+
+.category_item.active .category_bullet {
+  background: var(--color-accent);
+}
+
+.category_name {
+  white-space: normal;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.category_count_badge {
+  font-size: 0.68rem;
+  background: #E2E8F0;
+  color: #64748B;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.category_item.active .category_count_badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}

@@ -1,0 +1,46 @@
+# ==============================================================================
+# PROYECTO QUAS — .GITIGNORE (BACKEND)
+# ==============================================================================
+
+# Dependencias instaladas
+node_modules/
+.pnp
+.pnp.js
+
+# Variables de entorno y secretos
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+*firebase-adminsdk*.json
+service_account_key*.json
+*.key.json
+
+# Logs y depuración
+logs/
+.vercel/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cobertura de pruebas
+coverage/
+.nyc_output/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vercel
+.env*
