@@ -24,6 +24,22 @@ if (fs.existsSync(fallback_functions_env)) {
   dotenv.config({ path: fallback_functions_env });
 }
 
+const MIN_PRODUCTION_PIN_SECRET_LENGTH = 32;
+
+/**
+ * Resuelve el pepper HMAC para códigos PIN y falla rápido en producción si falta o es débil.
+ *
+ * @returns {string} Secreto HMAC configurado para firmar códigos PIN.
+ */
+export function resolve_required_pin_pepper() {
+  const configured_secret = String(process.env.AUTH_PIN_SECRET || '').trim();
+  const is_production = process.env.NODE_ENV === 'production';
+  if (is_production && configured_secret.length < MIN_PRODUCTION_PIN_SECRET_LENGTH) {
+    throw new Error('AUTH_PIN_SECRET debe configurarse con al menos 32 caracteres en producción.');
+  }
+  return configured_secret;
+}
+
 /**
  * Objeto de configuración validado del entorno
  */
@@ -43,5 +59,6 @@ export function validate_environment_configuration() {
   if (isNaN(environment_configuration.server_port) || environment_configuration.server_port <= 0) {
     throw new Error(`Puerto de servidor inválido: ${process.env.PORT}`);
   }
+  resolve_required_pin_pepper();
   return true;
 }

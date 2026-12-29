@@ -15,7 +15,10 @@
 import { setGlobalOptions } from 'firebase-functions/v2/options';
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { GLOBAL_FUNCTION_OPTIONS } from './configuracion_config/functions_config.js';
+import {
+  GLOBAL_FUNCTION_OPTIONS,
+  resolve_required_pin_pepper
+} from './configuracion_config/functions_config.js';
 import { get_admin_auth, get_admin_firestore } from './servicios_services/nube_firebase/firebase_admin_app.js';
 import { send_pin_email } from './servicios_services/correo_mail/email_service.js';
 import { create_pin_service } from './servicios_services/autenticacion_pin/pin_service.js';
@@ -34,7 +37,7 @@ setGlobalOptions(GLOBAL_FUNCTION_OPTIONS);
 function build_runtime_deps() {
   const db = get_admin_firestore();
   const auth = get_admin_auth();
-  const pepper = process.env.AUTH_PIN_SECRET || '';
+  const pepper = resolve_required_pin_pepper();
   const pin_service = create_pin_service({ db, send_email: send_pin_email, pepper });
   return { db, auth, pin_service };
 }

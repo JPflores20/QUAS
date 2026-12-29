@@ -18,6 +18,12 @@ import {
 import { calculate_rdf } from '../../utilidades_utils/estadistica_spc/analytical_formulas.js';
 import { normalize_process_key, normalize_brand_key } from '../../utilidades_utils/especificaciones_pts/quality_semaphorization.js';
 import { sanitizar_valor_fisico_parametro } from '../../utilidades_utils/especificaciones_pts/value_sanitizer.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
+
+/** Retorna el primer valor no nulo ni cadena vacía para evitar que "" bloquee respaldos con ??. */
+function obtener_primer_presente(...candidatos) {
+  return candidatos.find((candidato) => candidato !== null && candidato !== undefined && candidato !== '');
+}
 
 /**
  * Obtiene el contexto activo de especificaciones según marca, etapa e indicador
@@ -85,7 +91,7 @@ export function extract_raw_value(registro, clave_parametro, etapa_proceso = 'fe
 
   if (etapa_proceso === 'gob' || etapa_proceso === 'integrado') {
     if (clave_parametro === 'extracto_aparente') {
-      valor_extraido = registro.ea_gob ?? registro.ea_proy ?? registro.ea ?? registro.extracto_aparente;
+      valor_extraido = obtener_primer_presente(registro.ea_gob, registro.ea_proy, registro.ea, registro.extracto_aparente);
       if (valor_extraido == null) {
         const coincidencia = Object.entries(registro).find(([llave, val]) => (llave.startsWith('e_a') || llave.includes('extracto')) && val != null && val !== '');
         if (coincidencia) valor_extraido = coincidencia[1];
@@ -125,7 +131,7 @@ export function extract_raw_value(registro, clave_parametro, etapa_proceso = 'fe
     }
   } else {
     if (clave_parametro === 'extracto_aparente') {
-      valor_extraido = registro.ea ?? registro.extracto_aparente;
+      valor_extraido = obtener_primer_presente(registro.ea, registro.extracto_aparente);
       if (valor_extraido == null) {
         const coincidencia = Object.entries(registro).find(([llave, val]) => (llave.startsWith('e_a') || llave.includes('extracto')) && val != null && val !== '');
         if (coincidencia) valor_extraido = coincidencia[1];
@@ -168,10 +174,12 @@ export function extract_raw_value(registro, clave_parametro, etapa_proceso = 'fe
   // Cálculo estequiométrico de RDF si no se encuentra capturado
   if (clave_parametro === 'rdf' && (valor_extraido === null || valor_extraido === undefined || valor_extraido === '' || Number(valor_extraido) === 0)) {
     const raw_emo = (etapa_proceso === 'gob') ? (registro.emo_gob ?? registro.emo) : registro.emo;
-    const raw_ea = (etapa_proceso === 'gob') ? (registro.ea_gob ?? registro.ea_proy ?? registro.ea) : (registro.ea ?? registro.extracto_aparente);
-    if (raw_emo !== undefined && raw_emo !== null && raw_ea !== undefined && raw_ea !== null) {
-      let emo_normalizado = Number(raw_emo);
-      let ea_normalizado = Number(raw_ea);
+    const raw_ea = (etapa_proceso === 'gob')
+      ? obtener_primer_presente(registro.ea_gob, registro.ea_proy, registro.ea, registro.extracto_aparente)
+      : obtener_primer_presente(registro.ea, registro.extracto_aparente);
+    let emo_normalizado = parsear_numero_seguro(raw_emo);
+    let ea_normalizado = parsear_numero_seguro(raw_ea);
+    if (emo_normalizado !== null && ea_normalizado !== null) {
       if (emo_normalizado > 50) emo_normalizado = emo_normalizado / 10;
       if (ea_normalizado > 25) ea_normalizado = ea_normalizado / 10;
       const rdf_calculado = calculate_rdf(emo_normalizado, ea_normalizado);
@@ -179,7 +187,7 @@ export function extract_raw_value(registro, clave_parametro, etapa_proceso = 'fe
     }
   }
 
-  const numero_final = Number(valor_extraido);
-  if (isNaN(numero_final) || valor_extraido === null || valor_extraido === undefined || valor_extraido === '') return null;
+  const numero_final = parsear_numero_seguro(valor_extraido);
+  if (numero_final === null) return null;
   return sanitizar_valor_fisico_parametro(clave_parametro, numero_final);
 }

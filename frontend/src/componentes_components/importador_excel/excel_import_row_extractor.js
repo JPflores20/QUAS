@@ -12,6 +12,7 @@
  */
 
 import { normalize_brand_key } from '../../utilidades_utils/especificaciones_pts/quality_semaphorization.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 const MULTIMARCA_SHEETS = new Set(['AL LLENAR', 'MONITOREOS', 'MONITOREO', 'FILTROS', 'BD', 'CMF', 'RESTOS']);
 const HEADER_PLACEHOLDER_STAFF = ['SUPERVISOR LAC', 'SUPERVISOR', 'OPERADOR QUAS', 'OPERADOR', 'ANALISTA', '—', '-', 'NAN', 'NONE'];
@@ -73,8 +74,11 @@ function sanitize_excel_cell(raw_value, column_key, sheet_upper, row_index) {
     cell_value = cell_value.trim();
     if (cell_value.includes('#REF!') || cell_value.includes('#VALUE!') || cell_value === '') {
       cell_value = null;
-    } else if (!isNaN(Number(cell_value)) && isFinite(cell_value) && !column_key.includes('fecha') && !column_key.includes('turno') && !column_key.includes('tanque') && !column_key.includes('sap')) {
-      cell_value = Number(cell_value);
+    } else if (!column_key.includes('fecha') && !column_key.includes('turno') && !column_key.includes('tanque') && !column_key.includes('sap')) {
+      const numero_limpio = parsear_numero_seguro(cell_value);
+      if (numero_limpio !== null) {
+        cell_value = numero_limpio;
+      }
     }
   }
   if ((column_key === 'supervisor_lac' || column_key === 'operador_quas') && typeof cell_value === 'string') {

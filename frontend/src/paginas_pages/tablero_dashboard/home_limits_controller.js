@@ -12,6 +12,8 @@
  */
 
 
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
+
 /**
  * Aplica límites manuales especificados en los inputs de tendencia o histograma
  * @param {string} id_input_li
@@ -25,16 +27,16 @@ export function apply_interactive_limits(id_input_li, id_input_ls, clave_persona
   const elemento_ls = document.getElementById(id_input_ls);
   const cadena_li = elemento_li?.value?.trim();
   const cadena_ls = elemento_ls?.value?.trim();
-  const limite_inf = (cadena_li !== '' && cadena_li !== undefined) ? parseFloat(cadena_li) : null;
-  const limite_sup = (cadena_ls !== '' && cadena_ls !== undefined) ? parseFloat(cadena_ls) : null;
+  const limite_inf = parsear_numero_seguro(cadena_li);
+  const limite_sup = parsear_numero_seguro(cadena_ls);
 
-  if ((limite_inf === null || isNaN(limite_inf)) && (limite_sup === null || isNaN(limite_sup))) {
+  if (limite_inf === null && limite_sup === null) {
     reset_to_default_limits(clave_personalizada, custom_user_limits, al_actualizar);
     return;
   }
 
-  let valor_min = (limite_inf !== null && !isNaN(limite_inf)) ? limite_inf : null;
-  let valor_max = (limite_sup !== null && !isNaN(limite_sup)) ? limite_sup : null;
+  let valor_min = limite_inf;
+  let valor_max = limite_sup;
   if (valor_min !== null && valor_max !== null && valor_min > valor_max) {
     const auxiliar = valor_min;
     valor_min = valor_max;

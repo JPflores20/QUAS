@@ -17,6 +17,7 @@ import { calculate_abs_430, calculate_rdf } from '../../utilidades_utils/estadis
 import { show_toast } from '../../componentes_components/interfaz_layout/toast_notification.js';
 import { show_loading_spinner, hide_loading_spinner } from '../../componentes_components/interfaz_layout/loading_spinner.js';
 import { navigate_to } from '../../utilidades_utils/nucleo_core/router.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 /**
  * Valida y envía el registro de muestra analítica al servicio de persistencia.
@@ -32,13 +33,13 @@ export async function handle_entry_form_submit(form_element, inputs, today_iso_d
     return;
   }
 
-  const extracto_num = parseFloat(inputs.extracto.value);
-  const ph_num = parseFloat(inputs.ph.value);
-  const color_num = parseFloat(inputs.color.value);
-  const emo_num = parseFloat(inputs.emo.value);
-  const alcohol_volumen_num = parseFloat(inputs.alcohol_volumen.value);
+  const extracto_num = parsear_numero_seguro(inputs.extracto.value);
+  const ph_num = parsear_numero_seguro(inputs.ph.value);
+  const color_num = parsear_numero_seguro(inputs.color.value);
+  const emo_num = parsear_numero_seguro(inputs.emo.value);
+  const alcohol_volumen_num = parsear_numero_seguro(inputs.alcohol_volumen.value);
 
-  if (isNaN(extracto_num) || isNaN(ph_num) || isNaN(color_num) || isNaN(emo_num) || isNaN(alcohol_volumen_num)) {
+  if (extracto_num === null || ph_num === null || color_num === null || emo_num === null || alcohol_volumen_num === null) {
     show_toast('Por favor completa los parámetros obligatorios (E.A., pH, Color, EMO, Alcohol)', 'warning');
     return;
   }
@@ -76,16 +77,16 @@ export async function handle_entry_form_submit(form_element, inputs, today_iso_d
     extracto_aparente: extracto_num,
     ph: ph_num,
     color: color_num,
-    abs_430: parseFloat(inputs.abs_430.value) || calculate_abs_430(color_num),
-    abs_700: parseFloat(document.getElementById('entry_abs_700').value) || 0.0100,
-    ap: parseFloat(inputs.alcohol_peso.value) || Number((alcohol_volumen_num / 1.25).toFixed(2)),
-    alcohol_peso: parseFloat(inputs.alcohol_peso.value) || Number((alcohol_volumen_num / 1.25).toFixed(2)),
+    abs_430: parsear_numero_seguro(inputs.abs_430.value) ?? calculate_abs_430(color_num),
+    abs_700: parsear_numero_seguro(document.getElementById('entry_abs_700').value) ?? 0.0100,
+    ap: parsear_numero_seguro(inputs.alcohol_peso.value) ?? Number((alcohol_volumen_num / 1.25).toFixed(2)),
+    alcohol_peso: parsear_numero_seguro(inputs.alcohol_peso.value) ?? Number((alcohol_volumen_num / 1.25).toFixed(2)),
     av: alcohol_volumen_num,
     alcohol_volumen: alcohol_volumen_num,
     emo: emo_num,
     er: Number(((0.1808 * emo_num) + (0.8192 * extracto_num)).toFixed(2)),
     rdf: calculate_rdf(emo_num, extracto_num),
-    fd: document.getElementById('entry_fd').value ? parseFloat(document.getElementById('entry_fd').value) : null,
+    fd: parsear_numero_seguro(document.getElementById('entry_fd').value),
     core: document.getElementById('entry_core').value,
     sap: document.getElementById('entry_sap').value,
     observaciones: document.getElementById('entry_notes').value.trim() || null,

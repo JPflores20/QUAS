@@ -13,6 +13,8 @@
  * Desarrollado por: Ing. José Eduardo Ureño Flores
  */
 
+import { parsear_numero_seguro } from '../../utilidades_utils/numeric_parser.js';
+
 export const NOMBRES_PLACEHOLDER_INVALIDOS = new Set([
   'OPERADOR QUAS', 'SUPERVISOR LAC', 'SUPERVISOR', 'OPERADOR', 'ANALISTA', '—', '-', '', 'NONE', 'NAN'
 ]);
@@ -49,11 +51,10 @@ export function generar_identificador_slug(texto_original) {
  * Limpia y redondea con precisión un valor numérico de punto flotante
  */
 export function limpiar_valor_flotante(valor_crudo, decimales_redondeo = 3) {
-  if (valor_crudo === null || valor_crudo === undefined || valor_crudo === '' || valor_crudo === ' ') return null;
-  const texto_num = typeof valor_crudo === 'string' ? valor_crudo.trim().replace(',', '.') : valor_crudo;
-  const flotante_convertido = parseFloat(texto_num);
-  if (isNaN(flotante_convertido)) return null;
-  return Number(flotante_convertido.toFixed(decimales_redondeo));
+  const flotante_convertido = parsear_numero_seguro(valor_crudo);
+  if (flotante_convertido === null) return null;
+  const resultado_redondeado = Number(flotante_convertido.toFixed(decimales_redondeo));
+  return Object.is(resultado_redondeado, -0) ? 0 : resultado_redondeado;
 }
 
 /**

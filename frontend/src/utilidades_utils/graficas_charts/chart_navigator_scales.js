@@ -28,13 +28,17 @@ export function inspeccionar_tipo_escala(grafica_instancia, total_elementos) {
     ), null);
   }
 
+  // Identificar gráficas Q-Q explícitamente por su etiqueta para no confundir dispersión bivariada con eje X negativo.
+  const etiqueta_primaria = String(conjunto_primario?.label || '').toLowerCase();
+  const etiqueta_modelo_normal = String(grafica_instancia.data?.datasets?.[0]?.label || '').toLowerCase();
+  const es_serie_cuantil = etiqueta_primaria.includes('cuantil') || etiqueta_modelo_normal.includes('ajuste normal');
   const es_dispersion_probabilidad = Boolean(
+    !es_categoria &&
+    es_serie_cuantil &&
     conjunto_primario &&
     Array.isArray(conjunto_primario.data) &&
     conjunto_primario.data.length > 1 &&
-    typeof conjunto_primario.data[0]?.x === 'number' &&
-    conjunto_primario.data[0].x < 0 &&
-    Math.abs(conjunto_primario.data[0].x) <= 6
+    typeof conjunto_primario.data[0]?.x === 'number'
   );
 
   const es_lotes_secuenciales = Boolean(

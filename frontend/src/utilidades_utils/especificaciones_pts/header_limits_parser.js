@@ -42,7 +42,11 @@ export function map_column_to_spec_key(column_key = '', column_label = '') {
  */
 export function extract_header_limits(header_text) {
   if (!header_text || typeof header_text !== 'string') return null;
-  const cleaned_text = header_text.replace(/\s+/g, ' ').trim().replace(/(\d),(\d)/g, '$1.$2');
+  const cleaned_text = header_text
+    .replace(/[\u2212\uFE63\uFF0D]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(\d),(\d)/g, '$1.$2');
   if (!cleaned_text) return null;
   const normalized_text = cleaned_text.toLowerCase();
 

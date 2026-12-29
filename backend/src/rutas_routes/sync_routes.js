@@ -19,10 +19,15 @@ import {
   publicar_libro_excel_en_firestore,
   publicar_hojas_json_en_firestore
 } from '../servicios_services/sincronizacion_onedrive/workbook_upload_service.js';
+import { require_authorized_roles } from '../seguridad_security/role_guard_middleware.js';
 import { TARGET_EMO_POR_MARCA, calcular_campos_derivados_quas } from './sync_formulas_helper.js';
 
 export { TARGET_EMO_POR_MARCA, calcular_campos_derivados_quas };
 export const sync_router = Router();
+
+// Restrict live Excel writes to legitimate process collections and safe Firestore IDs.
+const PROCESOS_SYNC_PERMITIDOS = Object.freeze(['mostos', 'fermentaciones', 'reposos', 'integrado']);
+const REGEX_ID_DOCUMENTO_SYNC = /^[A-Za-z0-9_-]{3,80}$/;
 
 const excel_binary_parser = express.raw({
   type: [
@@ -42,44 +47,79 @@ const office_script_text_parser = express.text({
  * POST /api/v1/sync/excel-cell
  * Recibe modificaciones realizadas en celdas o filas de Excel y las guarda en Firestore.
  */
-sync_router.post('/excel-cell', async (request, response) => {
-  try {
-    const { proceso = 'fermentaciones', pestaña = 'CORONA', fila = 8, data = {} } = request.body;
-    if (!data || Object.keys(data).length === 0) {
-      return response.status(400).json({ success: false, message: 'Se requiere el objeto data con los valores de la celda/fila' });
+sync_router.post(
+  '/excel-cell',
+  require_authorized_roles('admin', 'supervisor', 'sync_webhook'),
+  async (request, response, next_middleware) => {
+    try {
+      const {
+        proceso = 'fermentaciones',
+        pestaña = 'CORONA',
+        fila = 8,
+        data: celda_payload = {}
+      } = request.body || {};
+
+      // Enforce process collection whitelist so callers cannot target users, auth_pins or manifests.
+      const proceso_normalizado = typeof proceso === 'string' ? proceso.trim() : '';
+      if (!PROCESOS_SYNC_PERMITIDOS.includes(proceso_normalizado)) {
+        return response.status(400).json({
+          success: false,
+          code: 'INVALID_PROCESS',
+          message: `Proceso '${proceso_normalizado}' inválido. Permitidos: ${PROCESOS_SYNC_PERMITIDOS.join(', ')}.`
+        });
+      }
+
+      if (!celda_payload || typeof celda_payload !== 'object' || Array.isArray(celda_payload) || Object.keys(celda_payload).length === 0) {
+        return response.status(400).json({
+          success: false,
+          code: 'INVALID_SYNC_PAYLOAD',
+          message: 'Se requiere el objeto data con los valores de la celda/fila'
+        });
+      }
+
+      // Reject path-like or malformed custom document IDs before building Firestore refs.
+      if (celda_payload.id !== undefined && celda_payload.id !== null && celda_payload.id !== '') {
+        if (typeof celda_payload.id !== 'string' || !REGEX_ID_DOCUMENTO_SYNC.test(celda_payload.id)) {
+          return response.status(400).json({
+            success: false,
+            code: 'INVALID_DOCUMENT_ID',
+            message: 'El identificador data.id no cumple el formato permitido [A-Za-z0-9_-]{3,80}.'
+          });
+        }
+      }
+
+      const processed_data = calcular_campos_derivados_quas(celda_payload, pestaña);
+      const fecha_norm = limpiar_valor_fecha(processed_data.fecha) || processed_data.fecha || new Date().toISOString().slice(0, 10);
+      const tank = processed_data.tanque || processed_data.bbt || 'TK';
+      const brand = (processed_data.marca || pestaña || 'CORONA').toUpperCase();
+      const auto_doc_id = `${proceso_normalizado.slice(0, 3).toUpperCase()}_${brand.replace(/[^A-Z0-9]+/g, '_')}_${String(tank).replace(/[^A-Z0-9]+/g, '_')}_${String(fecha_norm).replace(/[^A-Za-z0-9_-]+/g, '_')}_${Number(fila) || 8}`.slice(0, 80);
+      const doc_id = typeof celda_payload.id === 'string' && celda_payload.id ? celda_payload.id : auto_doc_id;
+
+      processed_data.id = doc_id;
+      processed_data.excel_row = Number(fila) || 8;
+      processed_data.proceso = proceso_normalizado;
+      processed_data.categoria = String(pestaña).toUpperCase();
+      processed_data.pestaña = String(pestaña).toUpperCase();
+      processed_data.updated_at = new Date().toISOString();
+      processed_data.sync_source = 'excel_live_sync';
+
+      if (firestore_admin_db) {
+        await firestore_admin_db.collection(proceso_normalizado).doc(doc_id).set(processed_data, { merge: true });
+      }
+
+      return response.status(200).json({
+        success: true,
+        message: 'Modificación sincronizada exitosamente en la nube',
+        id: doc_id,
+        proceso: proceso_normalizado,
+        fila,
+        data: processed_data
+      });
+    } catch (error_sincronizacion) {
+      return next_middleware(error_sincronizacion);
     }
-
-    const processed_data = calcular_campos_derivados_quas(data, pestaña);
-    const fecha_norm = limpiar_valor_fecha(processed_data.fecha) || processed_data.fecha || new Date().toISOString().slice(0, 10);
-    const tank = processed_data.tanque || processed_data.bbt || 'TK';
-    const brand = (processed_data.marca || pestaña || 'CORONA').toUpperCase();
-    const doc_id = processed_data.id || `${proceso.slice(0, 3).toUpperCase()}_${brand.replace(/[^A-Z0-9]+/g, '_')}_${String(tank).replace(/[^A-Z0-9]+/g, '_')}_${fecha_norm}_${fila}`;
-
-    processed_data.id = doc_id;
-    processed_data.excel_row = Number(fila) || 8;
-    processed_data.proceso = proceso;
-    processed_data.categoria = pestaña.toUpperCase();
-    processed_data.pestaña = pestaña.toUpperCase();
-    processed_data.updated_at = new Date().toISOString();
-    processed_data.sync_source = 'excel_live_sync';
-
-    if (firestore_admin_db) {
-      await firestore_admin_db.collection(proceso).doc(doc_id).set(processed_data, { merge: true });
-    }
-
-    return response.status(200).json({
-      success: true,
-      message: 'Modificación sincronizada exitosamente en la nube',
-      id: doc_id,
-      proceso,
-      fila,
-      data: processed_data
-    });
-  } catch (error) {
-    console.error('[SYNC ERROR]:', error);
-    return response.status(500).json({ success: false, message: 'Error interno al sincronizar celda', error: error.message });
   }
-});
+);
 
 /**
  * POST /api/v1/sync/upload-workbook

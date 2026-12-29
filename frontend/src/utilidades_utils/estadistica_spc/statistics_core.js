@@ -11,14 +11,25 @@
  */
 
 /**
+ * Extrae únicamente valores numéricos finitos evitando que nulls se sumen como 0.
+ * @param {Array} valores_datos
+ * @returns {number[]}
+ */
+function filtrar_valores_finitos(valores_datos) {
+  if (!Array.isArray(valores_datos)) return [];
+  return valores_datos.filter((valor_actual) => typeof valor_actual === 'number' && Number.isFinite(valor_actual));
+}
+
+/**
  * Calcula la media aritmética exacta de un vector de datos.
  * @param {number[]} valores_datos - Vector de valores numéricos
  * @returns {number} Media aritmética
  */
 export function calculate_mean(valores_datos) {
-  if (!valores_datos || valores_datos.length === 0) return 0;
-  const suma_total = valores_datos.reduce((acumulador, val) => acumulador + val, 0);
-  return suma_total / valores_datos.length;
+  const valores_finitos = filtrar_valores_finitos(valores_datos);
+  if (valores_finitos.length === 0) return 0;
+  const suma_total = valores_finitos.reduce((acumulador, valor_actual) => acumulador + valor_actual, 0);
+  return suma_total / valores_finitos.length;
 }
 
 /**
@@ -28,10 +39,11 @@ export function calculate_mean(valores_datos) {
  * @returns {number} Desviación estándar muestral
  */
 export function calculate_std_dev(valores_datos, valor_media) {
-  if (!valores_datos || valores_datos.length < 2) return 0;
-  const media_mu = valor_media ?? calculate_mean(valores_datos);
-  const suma_cuadrados = valores_datos.reduce((acumulador, val) => acumulador + Math.pow(val - media_mu, 2), 0);
-  return Math.sqrt(suma_cuadrados / (valores_datos.length - 1));
+  const valores_finitos = filtrar_valores_finitos(valores_datos);
+  if (valores_finitos.length < 2) return 0;
+  const media_mu = (typeof valor_media === 'number' && Number.isFinite(valor_media)) ? valor_media : calculate_mean(valores_finitos);
+  const suma_cuadrados = valores_finitos.reduce((acumulador, valor_actual) => acumulador + Math.pow(valor_actual - media_mu, 2), 0);
+  return Math.sqrt(suma_cuadrados / (valores_finitos.length - 1));
 }
 
 /**
@@ -41,10 +53,11 @@ export function calculate_std_dev(valores_datos, valor_media) {
  * @returns {number} Desviación poblacional
  */
 export function calculate_population_std_dev(valores_datos, valor_media) {
-  if (!valores_datos || valores_datos.length === 0) return 0;
-  const media_mu = valor_media ?? calculate_mean(valores_datos);
-  const suma_cuadrados = valores_datos.reduce((acumulador, val) => acumulador + Math.pow(val - media_mu, 2), 0);
-  return Math.sqrt(suma_cuadrados / valores_datos.length);
+  const valores_finitos = filtrar_valores_finitos(valores_datos);
+  if (valores_finitos.length === 0) return 0;
+  const media_mu = (typeof valor_media === 'number' && Number.isFinite(valor_media)) ? valor_media : calculate_mean(valores_finitos);
+  const suma_cuadrados = valores_finitos.reduce((acumulador, valor_actual) => acumulador + Math.pow(valor_actual - media_mu, 2), 0);
+  return Math.sqrt(suma_cuadrados / valores_finitos.length);
 }
 
 /**

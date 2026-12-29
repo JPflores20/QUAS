@@ -12,6 +12,7 @@
  */
 
 import { format_number, format_turno } from '../../utilidades_utils/nucleo_core/formatters.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 import {
   evaluate_value_semaphorization,
   normalize_brand_key,
@@ -176,8 +177,8 @@ export function renderizar_celda_tabla(registro_fila, columna_definicion, especi
   if (up_txt === 'OK') return `<td><span class="tank_badge" style="${BADGE_OK_STYLE}">OK</span></td>`;
   if (up_txt === 'NO OK' || up_txt === 'NO') return `<td><span class="tank_badge" style="${BADGE_NO_STYLE}">${escapar_caracteres_html(cadena_texto)}</span></td>`;
 
-  const numero_parseado = parseFloat(cadena_texto);
-  if (!isNaN(numero_parseado) && isFinite(cadena_texto)) return `<td class="font_mono">${format_number(numero_parseado, 2)}</td>`;
+  const numero_parseado = parsear_numero_seguro(cadena_texto);
+  if (numero_parseado !== null) return `<td class="font_mono">${format_number(numero_parseado, 2)}</td>`;
 
   if (cadena_texto.includes('\n')) {
     return `<td style="white-space: pre-line; line-height: 1.35; font-size: 0.8rem; min-width: 150px;">${escapar_caracteres_html(cadena_texto)}</td>`;

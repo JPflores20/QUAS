@@ -136,6 +136,8 @@ export function configurar_modal_recuperacion(deps = {}) {
       show_banner('auth_error_banner', AUTH_ICONS.alert, info.message);
     } finally {
       if (send_pin_btn) { send_pin_btn.disabled = false; send_pin_btn.innerHTML = `${AUTH_ICONS.send} <span>Enviar PIN de recuperación</span>`; }
+      // Restore resend button only when no cooldown countdown is running after failed attempt.
+      if (resend_pin_btn && cooldown.get_remaining() <= 0) resend_pin_btn.disabled = false;
     }
   };
 

@@ -12,6 +12,8 @@
  * nuevas futuras), excluye columnas técnicas ocultas, y filtra filas vacías.
  */
 
+import { parsear_numero_seguro } from '../../utilidades_utils/numeric_parser.js';
+
 export const MOSTOS_RESULTADOS_COLUMNS = [
   { col_idx: 0, key: 'fecha', label: 'FECHA' },
   { col_idx: 1, key: 'tcc', label: 'TCC' },
@@ -90,21 +92,17 @@ function limpiar_id_mosto(valor) {
 }
 
 /** Limpia valores numéricos o de texto reales descartando vacíos, guiones y errores Excel. */
-function limpiar_valor_columna_mosto(valor, clave) {
-  if (valor === null || valor === undefined || valor === '') return null;
-  if (typeof valor === 'number') {
-    if (!Number.isFinite(valor)) return null;
-    if (CLAVES_CERO_FORMULA.has(clave) && valor <= 0) return null;
-    return Number(valor.toFixed(4));
+function limpiar_valor_columna_mosto(valor_celda, clave_columna) {
+  if (valor_celda === null || valor_celda === undefined || valor_celda === '') return null;
+  const numero_limpio = parsear_numero_seguro(valor_celda);
+  if (numero_limpio !== null) {
+    if (CLAVES_CERO_FORMULA.has(clave_columna) && numero_limpio <= 0) return null;
+    const valor_redondeado = Number(numero_limpio.toFixed(4));
+    return Object.is(valor_redondeado, -0) ? 0 : valor_redondeado;
   }
-  const txt = String(valor).trim();
-  if (!txt || txt === '-' || txt === '—' || txt === '|' || txt.startsWith('#')) return null;
-  const num = Number(txt.replace(',', '.'));
-  if (Number.isFinite(num)) {
-    if (CLAVES_CERO_FORMULA.has(clave) && num <= 0) return null;
-    return Number(num.toFixed(4));
-  }
-  return txt;
+  const texto_crudo = String(valor_celda).trim();
+  if (!texto_crudo || texto_crudo === '-' || texto_crudo === '—' || texto_crudo === '|' || texto_crudo.startsWith('#')) return null;
+  return texto_crudo;
 }
 
 /** Detecta fila de encabezado y construye el mapa dinámico de todas las columnas reales. */

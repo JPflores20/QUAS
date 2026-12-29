@@ -15,6 +15,7 @@ import {
   normalize_brand_key,
   detect_header_row_index_backend
 } from './firestore_brand_detector.js';
+import { parsear_numero_seguro } from '../utilidades_utils/numeric_parser.js';
 
 export { normalize_brand_key, detect_header_row_index_backend };
 
@@ -129,8 +130,11 @@ export function normalize_cell_value(valor_crudo, clave_columna) {
     valor_final = valor_final.trim();
     if (valor_final.includes('#REF!') || valor_final.includes('#VALUE!') || valor_final === '') {
       valor_final = null;
-    } else if (!isNaN(Number(valor_final)) && isFinite(valor_final) && !clave_columna.includes('turno')) {
-      valor_final = Number(valor_final);
+    } else if (!clave_columna.includes('turno')) {
+      const numero_parseado = parsear_numero_seguro(valor_final);
+      if (numero_parseado !== null) {
+        valor_final = numero_parseado;
+      }
     }
   }
   // En esta parte convertí fechas seriales numéricas de Excel/Office Scripts (ej. 46352) a formato ISO YYYY-MM-DD.

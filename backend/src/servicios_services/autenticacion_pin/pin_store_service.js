@@ -24,6 +24,14 @@ import {
 } from './pin_crypto_utils.js';
 import { build_pin_error, evaluate_secret_doc, build_failed_attempt_patch } from './pin_evaluator.js';
 
+const UNCERTAIN_DELIVERY_TIMEOUT_CODES = new Set(['ETIMEDOUT', 'ESOCKET', 'ECONNRESET']);
+
+function is_post_dispatch_timeout(error_correo) {
+  if (error_correo?.delivery_uncertain === true) return true;
+  if (error_correo?.name === 'TimeoutError' || error_correo?.name === 'AbortError') return true;
+  return UNCERTAIN_DELIVERY_TIMEOUT_CODES.has(error_correo?.code);
+}
+
 async function rollback_pin_reservation(db, pin_ref, issue_nonce, previous_data) {
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(pin_ref);
@@ -33,7 +41,20 @@ async function rollback_pin_reservation(db, pin_ref, issue_nonce, previous_data)
   });
 }
 
-/** Crea servicio transaccional de PINs sobre Firestore Admin SDK. */
+async function seal_pin_reservation(db, pin_ref, issue_nonce, seal_payload) {
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(pin_ref);
+    if (!snap.exists || snap.data()?.issue_nonce !== issue_nonce) return;
+    tx.update(pin_ref, seal_payload);
+  });
+}
+
+/**
+ * Crea servicio transaccional de PINs sobre Firestore Admin SDK.
+ *
+ * @param {Object} opciones_servicio Dependencias de base de datos, correo y HMAC.
+ * @returns {Object} Métodos transaccionales para emitir y verificar PINs y tokens.
+ */
 export function create_pin_store_service({ db, send_email, now_fn = () => Date.now(), pepper = '' }) {
   const collection_ref = () => db.collection(PIN_SETTINGS.COLLECTION);
 
@@ -60,23 +81,40 @@ export function create_pin_store_service({ db, send_email, now_fn = () => Date.n
         const retry_sec = Math.max(60, Math.ceil((recent_sends[0] + PIN_SETTINGS.HOURLY_WINDOW_MS - now_ms) / 1000));
         throw build_pin_error('HOURLY_RATE_LIMIT_EXCEEDED', 'Límite de 5 envíos por hora alcanzado. Intenta más tarde.', { retryAfterSeconds: retry_sec });
       }
+      // Reserve rate-limit slot in pending_delivery state before SMTP/HTTP dispatch; seal hash only after send.
       tx.set(pin_ref, {
         purpose, email_hash: hash_email_identifier(clean_email), uid: uid ?? existing?.uid ?? null,
-        pin_hash, pin_salt, issue_nonce, attempts: 0, max_attempts: PIN_SETTINGS.MAX_ATTEMPTS,
-        consumed_at_ms: null, invalidated_at_ms: null, created_at_ms: now_ms,
-        expires_at_ms: now_ms + PIN_SETTINGS.PIN_EXPIRY_MS, last_sent_at_ms: now_ms,
-        sent_timestamps_ms: [...recent_sends, now_ms], updated_at_ms: now_ms
+        pin_hash: skip_email_send ? pin_hash : null, pin_salt: skip_email_send ? pin_salt : null,
+        delivery_status: skip_email_send ? 'skipped' : 'pending_delivery', issue_nonce, attempts: 0,
+        max_attempts: PIN_SETTINGS.MAX_ATTEMPTS, consumed_at_ms: null, invalidated_at_ms: null,
+        created_at_ms: now_ms, expires_at_ms: now_ms + PIN_SETTINGS.PIN_EXPIRY_MS,
+        last_sent_at_ms: now_ms, sent_timestamps_ms: [...recent_sends, now_ms], updated_at_ms: now_ms
       });
       return existing;
     });
 
     if (skip_email_send) return { delivered: false, skipped: true };
 
+    const cooldown_seconds = Math.round(PIN_SETTINGS.COOLDOWN_MS / 1000);
+    const build_seal = (status) => {
+      const seal_ms = now_fn();
+      return { pin_hash, pin_salt, delivery_status: status, expires_at_ms: seal_ms + PIN_SETTINGS.PIN_EXPIRY_MS, updated_at_ms: seal_ms };
+    };
+
     try {
       await send_email({ to: clean_email, purpose, pin: plain_pin, expires_minutes: 15 });
-      return { delivered: true, cooldownSeconds: Math.round(PIN_SETTINGS.COOLDOWN_MS / 1000) };
+      await seal_pin_reservation(db, pin_ref, issue_nonce, build_seal('delivered'));
+      return { delivered: true, cooldownSeconds: cooldown_seconds };
     } catch (mail_error) {
-      await rollback_pin_reservation(db, pin_ref, issue_nonce, previous_data).catch(() => {});
+      if (mail_error?.delivery_accepted === true) {
+        await seal_pin_reservation(db, pin_ref, issue_nonce, build_seal('delivered'));
+        return { delivered: true, cooldownSeconds: cooldown_seconds };
+      }
+      if (is_post_dispatch_timeout(mail_error)) {
+        await seal_pin_reservation(db, pin_ref, issue_nonce, build_seal('delivery_uncertain'));
+        throw build_pin_error('EMAIL_DELIVERY_FAILED', mail_error.message || 'Entrega incierta tras timeout del proveedor.', { deliveryUncertain: true });
+      }
+      await rollback_pin_reservation(db, pin_ref, issue_nonce, previous_data).catch((err) => console.error('[PIN_ROLLBACK_ERROR]', err));
       throw build_pin_error('EMAIL_DELIVERY_FAILED', mail_error.message || 'No se pudo enviar el correo con el PIN.');
     }
   }

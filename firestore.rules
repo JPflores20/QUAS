@@ -146,6 +146,13 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    // Exige usuario corporativo verificado con privilegios de edición administrativa (supervisor o admin)
+    function tiene_rol_editor_datos() {
+      return tiene_correo_corporativo_verificado()
+        && ('role' in request.auth.token)
+        && request.auth.token.role in ['supervisor', 'admin'];
+    }
+
     // Valida que un timestamp sea reciente (entre los últimos 5 minutos y request.time)
     function es_timestamp_reciente(valor_tiempo) {
       return valor_tiempo is timestamp
@@ -175,6 +182,15 @@ service cloud.firestore {
     // Valida campo de texto opcional acotado en tipo y longitud máxima
     function es_texto_opcional_acotado(datos, campo, max_longitud) {
       return !(campo in datos)
+        || (datos[campo] is string && datos[campo].size() <= max_longitud);
+    }
+
+    // Valida campo escalar opcional (null, número, booleano o texto acotado) para atributos analíticos
+    function es_escalar_opcional_acotado(datos, campo, max_longitud) {
+      return !(campo in datos)
+        || datos[campo] == null
+        || datos[campo] is number
+        || datos[campo] is bool
         || (datos[campo] is string && datos[campo].size() <= max_longitud);
     }
 
@@ -257,7 +273,8 @@ service cloud.firestore {
       return uid_inmutable_en_actualizacion()
         && campos_modificados.hasOnly(campos_editables)
         && !campos_modificados.hasAny(campos_inmutables)
-        && (!('updatedAt' in campos_modificados) || es_timestamp_reciente(nuevo.updatedAt));
+        && ('updatedAt' in campos_modificados)
+        && es_timestamp_reciente(nuevo.updatedAt);
     }
 
     // Validador de manifiesto en _consolidated_datasets/{proceso}_manifest
@@ -275,12 +292,30 @@ service cloud.firestore {
         && (!('total_chunks' in datos) || (datos.total_chunks is int && datos.total_chunks >= 0 && datos.total_chunks <= 1000))
         && (!('encoding' in datos) || (datos.encoding is string && datos.encoding in ['gzip_col_v2', 'col_v2']))
         && (!('content_hash' in datos) || (datos.content_hash is string && datos.content_hash.size() >= 1 && datos.content_hash.size() <= 128))
-        && (!('chunk_hashes' in datos) || (datos.chunk_hashes is list && datos.chunk_hashes.size() <= 1000))
+        && (!('chunk_hashes' in datos) || (datos.chunk_hashes is list && datos.chunk_hashes.size() <= 1000 && (datos.chunk_hashes.size() == 0 || (datos.chunk_hashes[0] is string && datos.chunk_hashes[0].size() <= 128))))
         && (!('total_bytes' in datos) || (datos.total_bytes is int && datos.total_bytes >= 0 && datos.total_bytes <= 500000000))
         && (!('has_manual_entries' in datos) || datos.has_manual_entries is bool)
         && (!('manual_updated_at' in datos) || es_fecha_iso_valida(datos.manual_updated_at))
         && (!('source' in datos) || (datos.source is string && datos.source.size() >= 1 && datos.source.size() <= 64))
         && (!('updated_at' in datos) || es_fecha_iso_valida(datos.updated_at));
+    }
+
+    // Protege integridad del manifiesto: operadores solo pueden marcar has_manual_entries/manual_updated_at
+    function es_actualizacion_manifiesto_valida(docId, nuevo, actual) {
+      let campos_modificados = nuevo.diff(actual).affectedKeys();
+      let campos_manuales_operador = ['has_manual_entries', 'manual_updated_at'];
+      return es_manifiesto_consolidado_valido(docId, nuevo)
+        && (!('process' in actual) || (('process' in nuevo) && nuevo.process == actual.process))
+        && (
+          tiene_rol_editor_datos()
+          || (
+            campos_modificados.hasOnly(campos_manuales_operador)
+            && (!('total_chunks' in actual) || (('total_chunks' in nuevo) && nuevo.total_chunks == actual.total_chunks))
+            && (!('content_hash' in actual) || (('content_hash' in nuevo) && nuevo.content_hash == actual.content_hash))
+            && (!('chunk_hashes' in actual) || (('chunk_hashes' in nuevo) && nuevo.chunk_hashes == actual.chunk_hashes))
+            && (!('encoding' in actual) || (('encoding' in nuevo) && nuevo.encoding == actual.encoding))
+          )
+        );
     }
 
     // Validador de chunk comprimido en _consolidated_datasets/{proceso}_chunk_{N}
@@ -317,6 +352,7 @@ service cloud.firestore {
         && docId == datos.process + '_manual_entries'
         && datos.count is int && datos.count >= 0 && datos.count <= 500
         && datos.records is list && datos.records.size() <= 500 && datos.records.size() == datos.count
+        && (datos.records.size() == 0 || (datos.records[0] is map && datos.records[0].keys().size() >= 1 && datos.records[0].keys().size() <= 150))
         && es_fecha_iso_valida(datos.last_updated);
     }
 
@@ -364,6 +400,17 @@ service cloud.firestore {
         && (!('categoria' in datos) || datos.categoria == null || (datos.categoria is string && datos.categoria.size() <= 120))
         && (!('pestaña' in datos) || datos['pestaña'] == null || (datos['pestaña'] is string && datos['pestaña'].size() <= 120))
         && (!('observaciones' in datos) || datos.observaciones == null || (datos.observaciones is string && datos.observaciones.size() <= 1000))
+        && es_escalar_opcional_acotado(datos, 'fecha', 40)
+        && es_escalar_opcional_acotado(datos, 'hora', 32)
+        && es_escalar_opcional_acotado(datos, 'tanque', 64)
+        && es_escalar_opcional_acotado(datos, 'cocto', 64)
+        && es_escalar_opcional_acotado(datos, 'linea', 64)
+        && es_escalar_opcional_acotado(datos, 'turno', 32)
+        && es_escalar_opcional_acotado(datos, 'sap', 64)
+        && es_escalar_opcional_acotado(datos, 'core', 64)
+        && es_escalar_opcional_acotado(datos, 'operador_quas', 120)
+        && es_escalar_opcional_acotado(datos, 'supervisor_lac', 120)
+        && es_escalar_opcional_acotado(datos, 'sync_source', 64)
         && (!('updated_at' in datos) || datos.updated_at == null || datos.updated_at is timestamp || es_fecha_iso_valida(datos.updated_at))
         && (!('createdAt' in datos) || datos.createdAt == null || datos.createdAt is timestamp || es_fecha_iso_valida(datos.createdAt));
     }
@@ -398,58 +445,77 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 3. Datasets consolidados en chunks GZIP binarios, manifiestos y capturas manuales
+    // 3. Datasets consolidados: chunks y creación de manifiesto solo por supervisor/admin; manual_entries por operadores
     match /_consolidated_datasets/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create, update: if tiene_correo_corporativo_verificado()
-        && es_documento_consolidado_valido(docId, request.resource.data);
-      allow delete: if tiene_correo_corporativo_verificado()
+      allow create: if (
+          docId.matches('^(mostos|fermentaciones|reposos|integrado)_manual_entries$')
+          && tiene_correo_corporativo_verificado()
+          && es_entradas_manuales_consolidadas_valido(docId, request.resource.data)
+        ) || (
+          tiene_rol_editor_datos()
+          && es_documento_consolidado_valido(docId, request.resource.data)
+        );
+      allow update: if (
+          docId.matches('^(mostos|fermentaciones|reposos|integrado)_manual_entries$')
+          && tiene_correo_corporativo_verificado()
+          && es_entradas_manuales_consolidadas_valido(docId, request.resource.data)
+        ) || (
+          docId.matches('^(mostos|fermentaciones|reposos|integrado)_manifest$')
+          && tiene_correo_corporativo_verificado()
+          && es_actualizacion_manifiesto_valida(docId, request.resource.data, resource.data)
+        ) || (
+          docId.matches('^(mostos|fermentaciones|reposos|integrado)_chunk_[0-9]{1,4}$')
+          && tiene_rol_editor_datos()
+          && es_chunk_consolidado_valido(docId, request.resource.data)
+        );
+      allow delete: if tiene_rol_editor_datos()
         && docId.matches('^(mostos|fermentaciones|reposos|integrado)_chunk_[0-9]{1,4}$');
     }
 
     // 4. Metadatos de esquemas dinámicos por proceso y marca (_metadata/schemas)
     match /_metadata/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create, update: if tiene_correo_corporativo_verificado()
+      allow create, update: if tiene_rol_editor_datos()
         && es_documento_metadata_valido(docId, request.resource.data);
       allow delete: if false;
     }
 
-    // 5. Colecciones operativas de laboratorio (solo personal corporativo verificado por PIN)
+    // 5. Colecciones operativas de laboratorio (lectura verificada; escritura/borrado administrativo por supervisor/admin)
     match /mostos/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create: if tiene_correo_corporativo_verificado()
+      allow create: if tiene_rol_editor_datos()
         && es_registro_operativo_valido(docId, 'mostos', request.resource.data);
-      allow update: if tiene_correo_corporativo_verificado()
+      allow update: if tiene_rol_editor_datos()
         && es_actualizacion_operativa_valida(docId, 'mostos');
-      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+      allow delete: if tiene_rol_editor_datos() && es_doc_id_seguro(docId);
     }
 
     match /fermentaciones/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create: if tiene_correo_corporativo_verificado()
+      allow create: if tiene_rol_editor_datos()
         && es_registro_operativo_valido(docId, 'fermentaciones', request.resource.data);
-      allow update: if tiene_correo_corporativo_verificado()
+      allow update: if tiene_rol_editor_datos()
         && es_actualizacion_operativa_valida(docId, 'fermentaciones');
-      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+      allow delete: if tiene_rol_editor_datos() && es_doc_id_seguro(docId);
     }
 
     match /reposos/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create: if tiene_correo_corporativo_verificado()
+      allow create: if tiene_rol_editor_datos()
         && es_registro_operativo_valido(docId, 'reposos', request.resource.data);
-      allow update: if tiene_correo_corporativo_verificado()
+      allow update: if tiene_rol_editor_datos()
         && es_actualizacion_operativa_valida(docId, 'reposos');
-      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+      allow delete: if tiene_rol_editor_datos() && es_doc_id_seguro(docId);
     }
 
     match /integrado/{docId} {
       allow read: if tiene_correo_corporativo_verificado();
-      allow create: if tiene_correo_corporativo_verificado()
+      allow create: if tiene_rol_editor_datos()
         && es_registro_operativo_valido(docId, 'integrado', request.resource.data);
-      allow update: if tiene_correo_corporativo_verificado()
+      allow update: if tiene_rol_editor_datos()
         && es_actualizacion_operativa_valida(docId, 'integrado');
-      allow delete: if tiene_correo_corporativo_verificado() && es_doc_id_seguro(docId);
+      allow delete: if tiene_rol_editor_datos() && es_doc_id_seguro(docId);
     }
 
     // 6. Denegar cualquier otra colección o subcolección por defecto

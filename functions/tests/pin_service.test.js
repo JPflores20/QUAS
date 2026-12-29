@@ -146,3 +146,25 @@ test('Reset token de 256 bits expira en 10 min y es de un solo uso', async () =>
   const reused_tok = await svc.consume_reset_token({ email: 'qa@ab-inbev.com', reset_token: step2.resetToken });
   assert.equal(reused_tok.verified, false);
 });
+
+test('Timeout post-envío (TimeoutError) conserva el PIN sellado sin rollback', async () => {
+  const db = create_mock_firestore();
+  let captured_pin = '';
+  const svc = create_pin_service({
+    db,
+    send_email: async (mail_payload) => {
+      captured_pin = mail_payload.pin;
+      const err_timeout = new Error('Resend HTTP timeout after dispatch');
+      err_timeout.name = 'TimeoutError';
+      throw err_timeout;
+    }
+  });
+
+  await assert.rejects(
+    () => svc.issue_pin_with_rollback({ purpose: 'email_verification', email: 'qa@ab-inbev.com', uid: 'u_timeout' }),
+    (err) => err.code === 'EMAIL_DELIVERY_FAILED' && err.deliveryUncertain === true
+  );
+  const verify_res = await svc.verify_and_consume_pin({ purpose: 'email_verification', email: 'qa@ab-inbev.com', pin: captured_pin });
+  assert.equal(verify_res.verified, true);
+  assert.equal(verify_res.uid, 'u_timeout');
+});

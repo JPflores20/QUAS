@@ -22,6 +22,7 @@ import {
   build_limit_table_row_html,
   build_limits_card_html
 } from './brand_limits_table_template.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 // Parámetros analíticos activos en la tabla (amargo oculto temporalmente a solicitud del usuario)
 const PARAMETER_KEYS = [
@@ -70,7 +71,7 @@ export function render_brand_limits_table(container_el, options = {}) {
       const field = input_el.dataset.field;
       const custom_key = `${proc}_${brand_key}_${param_key}`;
       const raw_val = input_el.value.trim();
-      const num_val = raw_val !== '' ? parseFloat(raw_val) : null;
+      const num_val = parsear_numero_seguro(raw_val);
 
       const active_spec = get_active_parameter_specification(brand_key, param_key, proc, custom_limits);
       custom_limits[custom_key] = {

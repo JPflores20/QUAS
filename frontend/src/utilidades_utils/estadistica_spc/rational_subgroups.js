@@ -22,12 +22,15 @@ export function calculate_moving_average(valores_datos, tamano_ventana = 5) {
   if (!valores_datos || valores_datos.length === 0) return [];
   const resultado = [];
   for (let indice = 0; indice < valores_datos.length; indice++) {
-    if (indice < tamano_ventana - 1) {
-      const subconjunto_inicial = valores_datos.slice(0, indice + 1);
-      resultado.push(Number(calculate_mean(subconjunto_inicial).toFixed(4)));
+    const inicio_ventana = Math.max(0, indice - tamano_ventana + 1);
+    const valores_ventana = valores_datos
+      .slice(inicio_ventana, indice + 1)
+      .filter((valor_actual) => typeof valor_actual === 'number' && Number.isFinite(valor_actual));
+    // Evitar promediar huecos nulos como 0, manteniendo null si no hay muestras en la ventana.
+    if (valores_ventana.length === 0) {
+      resultado.push(null);
     } else {
-      const subconjunto_ventana = valores_datos.slice(indice - tamano_ventana + 1, indice + 1);
-      resultado.push(Number(calculate_mean(subconjunto_ventana).toFixed(4)));
+      resultado.push(Number(calculate_mean(valores_ventana).toFixed(4)));
     }
   }
   return resultado;
@@ -54,10 +57,20 @@ export function calculate_rational_subgroups(valores_datos, tamano_subgrupo = 4)
   const tamano_k = tamano_subgrupo;
   const grupos = [];
   for (let indice = 0; indice < total_datos; indice += tamano_k) {
-    const segmento = valores_datos.slice(indice, indice + tamano_k);
-    if (segmento.length >= 2) {
-      grupos.push(segmento);
+    const segmento_valido = valores_datos
+      .slice(indice, indice + tamano_k)
+      .filter((valor_actual) => typeof valor_actual === 'number' && Number.isFinite(valor_actual));
+    if (segmento_valido.length >= 2) {
+      grupos.push(segmento_valido);
     }
+  }
+  if (grupos.length === 0) {
+    return {
+      subgroups: [], labels: [], means: [], s_values: [],
+      overall_mean: 0, s_mean: 0,
+      ucl_x: 0, lcl_x: 0, ucl_s: 0, lcl_s: 0,
+      within_std: 0
+    };
   }
 
   const es_n5 = tamano_k >= 5;

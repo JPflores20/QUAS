@@ -26,7 +26,7 @@ export function build_xs_subgroups_table(parametros, opciones_pag = {}) {
     : (datos_subgrupos.means || []).map((_, idx) => `Sub ${idx + 1} (L${idx * 4 + 1}-${idx * 4 + 4})`);
   const ventana = calcular_ventana_paginacion(subgroup_labels.length, opciones_pag);
   const lsc_mean = datos_subgrupos.ucl_x ?? (parametros.mean + 3 * (parametros.std_dev / 2));
-  const lic_mean = datos_subgrupos.lcl_x ?? Math.max(0, parametros.mean - 3 * (parametros.std_dev / 2));
+  const lic_mean = datos_subgrupos.lcl_x ?? (parametros.mean - 3 * (parametros.std_dev / 2));
   const lsc_std = datos_subgrupos.ucl_s ?? (parametros.std_dev * 2.266);
 
   let rows_html = '';

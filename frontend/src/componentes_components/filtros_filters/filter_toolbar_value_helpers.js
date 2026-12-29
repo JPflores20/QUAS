@@ -11,6 +11,8 @@
  * Desarrollado por: Ing. José Eduardo Ureño Flores
  */
 
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
+
 const VALORES_OK_ESTATUS = new Set(['OK', 'SI', 'SÍ', 'LIBERADO', 'TRUE', '1']);
 const VALORES_VACIOS_SAP = new Set(['', '0', 'NO', 'N/A', 'NA', 'NONE', 'NULL', '-', 'NO SAP', 'NO ESTA EN SAP', 'NO ESTA SAP']);
 
@@ -47,9 +49,7 @@ export function extract_parameter_value(record_entry, parameter_name) {
     default:
       raw_value = record_entry[parameter_name];
   }
-  if (raw_value === null || raw_value === undefined || raw_value === '' || raw_value === '—') return null;
-  const numeric_parsed = parseFloat(raw_value);
-  return isNaN(numeric_parsed) ? null : numeric_parsed;
+  return parsear_numero_seguro(raw_value);
 }
 
 /**

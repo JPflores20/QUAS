@@ -21,6 +21,7 @@ import {
   es_registro_liberado_core,
   es_registro_liberado_sap
 } from './filter_toolbar_value_helpers.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 export {
   normalize_filter_date,
@@ -92,16 +93,16 @@ export function apply_record_filters(records, filter_state) {
   const has_marca = marca && marca !== 'ALL';
   const has_operator = operador && operador !== 'ALL';
   const has_turno = turno && turno !== 'ALL';
-  const min_rdf = rdf_min !== '' && !isNaN(parseFloat(rdf_min)) ? parseFloat(rdf_min) : null;
-  const max_rdf = rdf_max !== '' && !isNaN(parseFloat(rdf_max)) ? parseFloat(rdf_max) : null;
+  const min_rdf = parsear_numero_seguro(rdf_min);
+  const max_rdf = parsear_numero_seguro(rdf_max);
   const has_quality = quality_status && quality_status !== 'ALL';
   const has_date_from = Boolean(date_from);
   const has_date_to = Boolean(date_to);
   const search_query = search_text.trim().toLowerCase();
   const has_search = search_query.length > 0;
   const has_extra = extra_param && extra_param !== 'ALL' && (extra_min !== '' || extra_max !== '');
-  const min_extra = extra_min !== '' ? parseFloat(extra_min) : null;
-  const max_extra = extra_max !== '' ? parseFloat(extra_max) : null;
+  const min_extra = parsear_numero_seguro(extra_min);
+  const max_extra = parsear_numero_seguro(extra_max);
 
   if (!has_tank && !has_cocto && !has_linea && !has_marca && !has_operator && !has_turno && min_rdf === null && max_rdf === null && !has_quality && !has_date_from && !has_date_to && !has_search && !has_extra) {
     return records;

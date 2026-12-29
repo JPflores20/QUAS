@@ -13,6 +13,8 @@
  * Desarrollado por: Ing. José Eduardo Ureño Flores
  */
 
+import { parsear_numero_seguro } from '../nucleo_core/numeric_parser.js';
+
 export {
   extract_header_limits,
   build_spec_from_header_limits,
@@ -49,8 +51,8 @@ export function evaluate_value_semaphorization(value, spec) {
     return { status: 'neutral', className: 'cell_neutral', color: 'inherit', bg: 'transparent', label: 'Sin Dato / Vacío', is_blank: true };
   }
 
-  const numeric_value = typeof value === 'number' ? value : parseFloat(String(value).trim().replace(',', '.'));
-  if (isNaN(numeric_value)) {
+  const numeric_value = parsear_numero_seguro(value);
+  if (numeric_value === null) {
     return { status: 'neutral', className: 'cell_neutral', color: 'inherit', bg: 'transparent', label: 'No Numérico', is_blank: true };
   }
 

@@ -13,6 +13,7 @@
 
 import { BEER_BRANDS_SPECIFICATIONS } from '../../utilidades_utils/especificaciones_pts/constants.js';
 import { get_brand_specifications_master } from '../../utilidades_utils/especificaciones_pts/quality_brand_normalizer.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 /**
  * Valida que año, mes y día formen una fecha calendario real dentro del rango operativo.
@@ -72,9 +73,9 @@ export function is_record_out_of_specification(record_entry) {
     : (BEER_BRANDS_SPECIFICATIONS[brand_name] || BEER_BRANDS_SPECIFICATIONS['CORONA'] || {});
 
   const verify_out_of_bounds = (raw_param, spec_limits) => {
-    if (raw_param === null || raw_param === undefined || raw_param === '' || !spec_limits) return false;
-    const numeric_value = parseFloat(raw_param);
-    if (isNaN(numeric_value)) return false;
+    if (!spec_limits) return false;
+    const numeric_value = parsear_numero_seguro(raw_param);
+    if (numeric_value === null) return false;
     return (spec_limits.min !== undefined && numeric_value < spec_limits.min) || (spec_limits.max !== undefined && numeric_value > spec_limits.max);
   };
 

@@ -24,7 +24,7 @@ export function build_pin_error(code, message, extra = {}) {
 
 /** Evalúa validez y compara secreto contra hash HMAC-SHA256 en tiempo constante. */
 export function evaluate_secret_doc(doc_data, raw_secret, hash_field, salt_field, now_ms, pepper, expired_code) {
-  if (!doc_data || doc_data.consumed_at_ms) {
+  if (!doc_data || doc_data.consumed_at_ms || doc_data.delivery_status === 'pending_delivery') {
     return { valid: false, reason: 'NOT_FOUND_OR_USED', attempts_remaining: 0 };
   }
   const max_attempts = Number(doc_data.max_attempts || PIN_CONFIG.MAX_ATTEMPTS);

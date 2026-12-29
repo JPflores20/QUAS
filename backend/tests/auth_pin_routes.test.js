@@ -132,3 +132,29 @@ test('PIN Backend HTTP: verificación (@gmodelo.com.mx), hasheo sin texto plano,
     assert.deepEqual(auth.revoked, ['u1']);
   });
 });
+
+test('PIN Backend HTTP: separa error 401 de token vs errores 403/429/500 reales al solicitar PIN', async () => {
+  const db = create_mock_db();
+  const auth = create_mock_auth([{ uid: 'u1', email: 'ana@gmodelo.com.mx', emailVerified: false, customClaims: {} }]);
+
+  await with_pin_server({ db, auth, send_email: async () => { throw new Error('MISSING_EMAIL_PROVIDER'); } }, async (base) => {
+    const invalid_tok = await fetch(`${base}/request-verification`, { method: 'POST', headers: { Authorization: 'Bearer bad_tok' } });
+    assert.equal(invalid_tok.status, 401);
+    assert.equal((await invalid_tok.json()).code, 'INVALID_AUTH_TOKEN');
+
+    const mail_err = await fetch(`${base}/request-verification`, { method: 'POST', headers: { Authorization: 'Bearer tok_u1' } });
+    assert.equal(mail_err.status, 500);
+    assert.equal((await mail_err.json()).code, 'EMAIL_DELIVERY_FAILED');
+  });
+
+  await with_pin_server({
+    db, auth,
+    handlers: {
+      request_email_verification_pin: async () => { const err = new Error('Límite horario'); err.status = 429; err.code = 'HOURLY_RATE_LIMIT_EXCEEDED'; throw err; }
+    }
+  }, async (base) => {
+    const rate_res = await fetch(`${base}/request-verification`, { method: 'POST', headers: { Authorization: 'Bearer tok_u1' } });
+    assert.equal(rate_res.status, 429);
+    assert.equal((await rate_res.json()).code, 'HOURLY_RATE_LIMIT_EXCEEDED');
+  });
+});

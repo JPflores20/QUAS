@@ -101,12 +101,21 @@ export function create_auth_guard({ allow_sync_key = false } = {}) {
       }
 
       try {
-        const decoded_claims = await firebase_admin_auth.verifyIdToken(id_token);
+        // Check token revocation alongside signature so disabled/revoked sessions fail immediately.
+        const decoded_claims = await firebase_admin_auth.verifyIdToken(id_token, true);
         if (!es_dominio_autorizado(decoded_claims.email)) {
           return res.status(403).json({
             success: false,
             error: 'Dominio de correo no autorizado para acceder a QUAS Lab.',
             code: 'FORBIDDEN_EMAIL_DOMAIN'
+          });
+        }
+        // Require confirmed corporate email PIN verification before allowing authenticated API operations.
+        if (decoded_claims.email_verified !== true) {
+          return res.status(403).json({
+            success: false,
+            code: 'EMAIL_NOT_VERIFIED',
+            error: 'Debes verificar tu correo con el PIN antes de operar datos.'
           });
         }
         req.authenticated_user = decoded_claims;

@@ -35,3 +35,21 @@ export const PIN_CONFIG = Object.freeze({
 
 /** Dominios corporativos autorizados en QUAS Lab (espejo de frontend/backend/firestore.rules). */
 export const ALLOWED_CORPORATE_DOMAINS = Object.freeze(['@ab-inbev.com', '@gmodelo.com.mx']);
+
+const MIN_PRODUCTION_PIN_SECRET_LENGTH = 32;
+
+/**
+ * Resuelve el pepper HMAC requerido para firmar PINs y falla rápido en producción si falta o es débil.
+ *
+ * @returns {string} Secreto HMAC configurado para códigos PIN.
+ */
+export function resolve_required_pin_pepper() {
+  const configured_secret = String(process.env.AUTH_PIN_SECRET || '').trim();
+  const is_production_runtime =
+    process.env.NODE_ENV === 'production' &&
+    String(process.env.FUNCTIONS_EMULATOR || '').toLowerCase() !== 'true';
+  if (is_production_runtime && configured_secret.length < MIN_PRODUCTION_PIN_SECRET_LENGTH) {
+    throw new Error('AUTH_PIN_SECRET debe configurarse con al menos 32 caracteres en producción.');
+  }
+  return configured_secret;
+}

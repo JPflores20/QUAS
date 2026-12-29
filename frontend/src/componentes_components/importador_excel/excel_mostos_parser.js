@@ -14,6 +14,7 @@
 
 import * as XLSX from 'xlsx';
 import { MOSTOS_FIXED_COLUMNS } from '../../servicios_datos_services/data_mostos.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 const AUX_EXACTAS = new Set([
   'FUERA DE RANGO EMO', 'COLUMNA1', 'COLUMNA2', 'COLLI', 'COLLS',
@@ -74,17 +75,17 @@ function fmt_id(v) {
   return (!s || s === '-' || s === '—' || s === '|' || s.startsWith('#')) ? null : s;
 }
 
-function fmt_val(v, key) {
-  if (v === null || v === undefined || v === '') return null;
-  if (typeof v === 'number') {
-    if (!Number.isFinite(v) || (CERO_FORMULA.has(key) && v <= 0)) return null;
-    return Number(v.toFixed(4));
+function fmt_val(valor_celda, clave_columna) {
+  if (valor_celda === null || valor_celda === undefined || valor_celda === '') return null;
+  const numero_limpio = parsear_numero_seguro(valor_celda);
+  if (numero_limpio !== null) {
+    if (CERO_FORMULA.has(clave_columna) && numero_limpio <= 0) return null;
+    const valor_redondeado = Number(numero_limpio.toFixed(4));
+    return Object.is(valor_redondeado, -0) ? 0 : valor_redondeado;
   }
-  const s = String(v).trim();
-  if (!s || s === '-' || s === '—' || s === '|' || s.startsWith('#')) return null;
-  const n = Number(s.replace(',', '.'));
-  if (Number.isFinite(n)) return (CERO_FORMULA.has(key) && n <= 0) ? null : Number(n.toFixed(4));
-  return s;
+  const texto_crudo = String(valor_celda).trim();
+  if (!texto_crudo || texto_crudo === '-' || texto_crudo === '—' || texto_crudo === '|' || texto_crudo.startsWith('#')) return null;
+  return texto_crudo;
 }
 
 function detectar_columnas(rows) {

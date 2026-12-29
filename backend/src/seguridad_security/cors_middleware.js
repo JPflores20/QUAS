@@ -46,10 +46,9 @@ const base_cors_middleware = cors({
   origin: (request_origin, callback_function) => {
     const allowed_origins_list = build_allowed_cors_origins();
 
-    // Permitir peticiones sin Origin (curl/health), lista blanca o dominios oficiales Microsoft Excel Web
+    // Reject "null" origin alongside credentials: true to block sandboxed/local-file CSRF attacks.
     if (
       !request_origin ||
-      request_origin === 'null' ||
       allowed_origins_list.includes('*') ||
       allowed_origins_list.includes(request_origin) ||
       MICROSOFT_EXCEL_WEB_ORIGIN_REGEX.test(request_origin)

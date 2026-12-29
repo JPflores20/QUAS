@@ -12,6 +12,7 @@
  */
 
 import { normalize_brand_key } from '../scripts_herramientas/firestore_uploader_helper.js';
+import { parsear_numero_seguro } from '../utilidades_utils/numeric_parser.js';
 
 /** Target EMO oficial por marca (idéntico a ObtenerTargetEMOMarca en Módulo 3) */
 export const TARGET_EMO_POR_MARCA = {
@@ -52,58 +53,64 @@ export function calcular_campos_derivados_quas(payload_data, pestania_default = 
   calculated.marca = marca_norm;
 
   if (calculated.color !== undefined && calculated.color !== null) {
-    const c = parseFloat(calculated.color);
-    if (!isNaN(c) && c > 0) {
+    const color_numerico = parsear_numero_seguro(calculated.color);
+    if (color_numerico !== null && color_numerico > 0) {
       if (calculated.abs_430 === undefined || calculated.abs_430 === null) {
-        calculated.abs_430 = Number((c / 12.7).toFixed(4));
+        calculated.abs_430 = Number((color_numerico / 12.7).toFixed(4));
       }
       if (calculated.ebc === undefined || calculated.ebc === null) {
-        calculated.ebc = Number((c * 1.97).toFixed(3));
+        calculated.ebc = Number((color_numerico * 1.97).toFixed(3));
       }
     }
   }
 
   if (calculated.turbiedad !== undefined && calculated.turbiedad !== null) {
-    const t = parseFloat(calculated.turbiedad);
-    if (!isNaN(t) && t > 0 && (calculated.ebc_turb === undefined || calculated.ebc_turb === null)) {
-      calculated.ebc_turb = Number((t / 40).toFixed(3));
+    const turbiedad_numerica = parsear_numero_seguro(calculated.turbiedad);
+    if (turbiedad_numerica !== null && turbiedad_numerica > 0 && (calculated.ebc_turb === undefined || calculated.ebc_turb === null)) {
+      calculated.ebc_turb = Number((turbiedad_numerica / 40).toFixed(3));
     }
   }
 
   if (calculated.alcohol_peso !== undefined && calculated.alcohol_peso !== null) {
-    const ap = parseFloat(calculated.alcohol_peso);
-    if (!isNaN(ap) && ap > 0 && (calculated.alcohol_volumen === undefined || calculated.alcohol_volumen === null)) {
-      calculated.alcohol_volumen = Number((ap * 1.25).toFixed(2));
+    const alcohol_peso_num = parsear_numero_seguro(calculated.alcohol_peso);
+    if (alcohol_peso_num !== null && alcohol_peso_num > 0 && (calculated.alcohol_volumen === undefined || calculated.alcohol_volumen === null)) {
+      calculated.alcohol_volumen = Number((alcohol_peso_num * 1.25).toFixed(2));
     }
   }
 
   if (calculated.emo !== undefined && calculated.emo !== null) {
-    const emo = parseFloat(calculated.emo);
-    const emo_dil_num = parseFloat(calculated.emo_dil);
-    const target_emo = (!isNaN(emo_dil_num) && emo_dil_num > 0)
-      ? emo_dil_num
+    const extracto_original = parsear_numero_seguro(calculated.emo);
+    const emo_dilucion = parsear_numero_seguro(calculated.emo_dil);
+    const target_emo = (emo_dilucion !== null && emo_dilucion > 0)
+      ? emo_dilucion
       : (TARGET_EMO_POR_MARCA[marca_norm] || 11.3);
 
-    if (!isNaN(emo) && emo > 0 && target_emo > 0) {
-      const fd = Number((emo / target_emo).toFixed(3));
+    if (extracto_original !== null && extracto_original > 0 && target_emo > 0) {
+      const fd = Number((extracto_original / target_emo).toFixed(3));
       calculated.fd = fd;
       if (calculated.emo_dil === undefined || calculated.emo_dil === null) {
         calculated.emo_dil = target_emo;
       }
-      if (calculated.extracto_aparente !== undefined && calculated.extracto_aparente !== null && !isNaN(parseFloat(calculated.extracto_aparente))) {
-        calculated.ea_gob = Number((parseFloat(calculated.extracto_aparente) / fd).toFixed(3));
+      // Usar parser estricto para evitar que parseFloat("-0,6") produzca -0 y corrompa ea_gob a 0.
+      const ea_numerico = parsear_numero_seguro(calculated.extracto_aparente);
+      if (ea_numerico !== null) {
+        calculated.ea_gob = Number((ea_numerico / fd).toFixed(3));
       }
-      if (calculated.ph !== undefined && calculated.ph !== null && !isNaN(parseFloat(calculated.ph)) && (calculated.ph_gob === undefined || calculated.ph_gob === null)) {
-        calculated.ph_gob = Number(parseFloat(calculated.ph).toFixed(2));
+      const ph_numerico = parsear_numero_seguro(calculated.ph);
+      if (ph_numerico !== null && (calculated.ph_gob === undefined || calculated.ph_gob === null)) {
+        calculated.ph_gob = Number(ph_numerico.toFixed(2));
       }
-      if (calculated.color !== undefined && calculated.color !== null && !isNaN(parseFloat(calculated.color))) {
-        calculated.color_gob = Number((parseFloat(calculated.color) / fd).toFixed(3));
+      const color_gob_num = parsear_numero_seguro(calculated.color);
+      if (color_gob_num !== null) {
+        calculated.color_gob = Number((color_gob_num / fd).toFixed(3));
       }
-      if (calculated.alcohol_peso !== undefined && calculated.alcohol_peso !== null && !isNaN(parseFloat(calculated.alcohol_peso))) {
-        calculated.ap_gob = Number((parseFloat(calculated.alcohol_peso) / fd).toFixed(3));
+      const ap_gob_num = parsear_numero_seguro(calculated.alcohol_peso);
+      if (ap_gob_num !== null) {
+        calculated.ap_gob = Number((ap_gob_num / fd).toFixed(3));
       }
-      if (calculated.alcohol_volumen !== undefined && calculated.alcohol_volumen !== null && !isNaN(parseFloat(calculated.alcohol_volumen))) {
-        calculated.av_gob = Number((parseFloat(calculated.alcohol_volumen) / fd).toFixed(3));
+      const av_gob_num = parsear_numero_seguro(calculated.alcohol_volumen);
+      if (av_gob_num !== null) {
+        calculated.av_gob = Number((av_gob_num / fd).toFixed(3));
       }
     }
   }

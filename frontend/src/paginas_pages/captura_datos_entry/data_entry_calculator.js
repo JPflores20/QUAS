@@ -17,6 +17,7 @@ import {
   calculate_alcohol_volume,
   calculate_rdf
 } from '../../utilidades_utils/estadistica_spc/analytical_formulas.js';
+import { parsear_numero_seguro } from '../../utilidades_utils/nucleo_core/numeric_parser.js';
 
 /**
  * Actualiza las etiquetas de rangos de norma según la marca seleccionada.
@@ -52,20 +53,20 @@ export function update_spec_targets(selected_brand, dom_targets) {
  * @param {Object} display_elements - Elementos para mostrar los resultados en vivo
  */
 export function recalculate_entry_formulas(input_elements, display_elements) {
-  const color_value = parseFloat(input_elements.color.value);
-  if (!isNaN(color_value) && color_value > 0) {
+  const color_value = parsear_numero_seguro(input_elements.color.value);
+  if (color_value !== null && color_value > 0) {
     input_elements.abs_430.value = calculate_abs_430(color_value);
   }
 
-  const alcohol_peso_value = parseFloat(input_elements.alcohol_peso.value);
-  if (!isNaN(alcohol_peso_value) && alcohol_peso_value > 0 && !input_elements.alcohol_volumen.value) {
+  const alcohol_peso_value = parsear_numero_seguro(input_elements.alcohol_peso.value);
+  if (alcohol_peso_value !== null && alcohol_peso_value > 0 && !input_elements.alcohol_volumen.value) {
     input_elements.alcohol_volumen.value = calculate_alcohol_volume(alcohol_peso_value);
   }
 
-  const extracto_aparente_val = parseFloat(input_elements.extracto.value);
-  const extracto_materia_orig_val = parseFloat(input_elements.emo.value);
+  const extracto_aparente_val = parsear_numero_seguro(input_elements.extracto.value);
+  const extracto_materia_orig_val = parsear_numero_seguro(input_elements.emo.value);
 
-  if (!isNaN(extracto_aparente_val) && !isNaN(extracto_materia_orig_val) && extracto_materia_orig_val > 0) {
+  if (extracto_aparente_val !== null && extracto_materia_orig_val !== null && extracto_materia_orig_val > 0) {
     const extracto_real_calculado = (0.1808 * extracto_materia_orig_val) + (0.8192 * extracto_aparente_val);
     display_elements.live_er_value.textContent = `${extracto_real_calculado.toFixed(2)} °P`;
 
